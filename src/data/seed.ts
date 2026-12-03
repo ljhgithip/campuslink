@@ -1,0 +1,545 @@
+import type {
+  User,
+  Product,
+  Channel,
+  Conversation,
+  Message,
+  MoodPost,
+  SceneryPost,
+} from '../types';
+import { BUILDINGS } from '../lib/constants';
+
+const now = Date.now();
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+
+// 风景帖封面：内联 SVG 渐变占位图，离线可用，不产生任何外部图片请求
+const svgCover = (from: string, to: string, label: string) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><circle cx="660" cy="130" r="90" fill="#ffffff" opacity="0.16"/><rect x="0" y="470" width="800" height="130" fill="#000000" opacity="0.18"/><text x="48" y="545" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="38" fill="#ffffff" opacity="0.92">${label}</text></svg>`,
+  )}`;
+
+// ===== 用户 =====
+export const seedUsers: User[] = [
+  { id: 'u1', name: '我', avatar: '🙂', studentId: '2022010101', credit: 108, role: 'both', violationCount: 0 },
+  { id: 'u2', name: '小林', avatar: '🐱', studentId: '2021020202', credit: 112, role: 'seller', violationCount: 0 },
+  { id: 'u3', name: '同学甲', avatar: '🐼', studentId: '2023030303', credit: 100, role: 'both', violationCount: 0 },
+  { id: 'u0', name: '管理员', avatar: '🛡️', studentId: 'ADMIN0001', credit: 100, role: 'both', violationCount: 0 },
+  {
+    id: 'u4',
+    name: '违规同学',
+    avatar: '😅',
+    studentId: '2020040404',
+    credit: 60,
+    role: 'seller',
+    violationCount: 3,
+    bannedUntil: now + DAY,
+  },
+];
+
+// ===== 商品（教材 / 电子 / 宿舍 / 运动 / 乐器）=====
+export const seedProducts: Product[] = [
+  {
+    id: 'p1',
+    title: '《高等数学（第七版）》',
+    desc: '大一上用过一学期，重点章节有少量铅笔笔记，已经擦干净，不影响阅读。期末靠它稳过，便宜出给学弟学妹。',
+    category: '教材',
+    price: 25,
+    originalPrice: 89,
+    condition: 8,
+    pickupSpot: BUILDINGS[6],
+    images: [],
+    sellerId: 'u1',
+    status: 'onSale',
+    wantedCount: 6,
+    createdAt: now - 2 * HOUR,
+  },
+  {
+    id: 'p2',
+    title: '考研英语真题（2010-2025）+ 单词书',
+    desc: '去年备考买的，真题只做了前五套，其余全新无笔记；单词书按艾宾浩斯划了背诵计划，可直接接着用。',
+    category: '教材',
+    price: 30,
+    originalPrice: 126,
+    condition: 9,
+    pickupSpot: BUILDINGS[2],
+    images: [],
+    sellerId: 'u3',
+    status: 'onSale',
+    wantedCount: 4,
+    createdAt: now - 5 * HOUR,
+  },
+  {
+    id: 'p3',
+    title: 'iPad 第九代 64G 深空灰（送保护壳）',
+    desc: '2021 年买的，一直贴膜带壳，屏幕无划痕，电池健康 89%。主要用来记笔记和看网课，换新了所以出。可当面验机。',
+    category: '电子',
+    price: 1200,
+    originalPrice: 2499,
+    condition: 8,
+    pickupSpot: BUILDINGS[4],
+    images: [],
+    sellerId: 'u2',
+    status: 'negotiating',
+    wantedCount: 9,
+    createdAt: now - 8 * HOUR,
+  },
+  {
+    id: 'p4',
+    title: '罗技 M330 静音无线鼠标',
+    desc: '图书馆自习神器，按键声很小，一节五号电池能用大半年。因为换了 Mac 触控板闲置，附赠原装接收器。',
+    category: '电子',
+    price: 45,
+    originalPrice: 129,
+    condition: 9,
+    pickupSpot: BUILDINGS[5],
+    images: [],
+    sellerId: 'u3',
+    status: 'onSale',
+    wantedCount: 5,
+    createdAt: now - DAY,
+  },
+  {
+    id: 'p5',
+    title: '宿舍小冰箱 50L（可冷藏冷冻）',
+    desc: '放在宿舍床下刚好，制冷正常、噪音小，能冻冰淇淋。毕业清仓，自提优先，可帮忙抬到楼下。',
+    category: '宿舍',
+    price: 180,
+    originalPrice: 499,
+    condition: 7,
+    pickupSpot: BUILDINGS[1],
+    images: [],
+    sellerId: 'u1',
+    status: 'onSale',
+    wantedCount: 3,
+    createdAt: now - 30 * HOUR,
+  },
+  {
+    id: 'p6',
+    title: '护眼 LED 台灯（三档色温）',
+    desc: '充插两用，晚上宿舍熄灯后还能用两三个小时。灯罩有一道轻微划痕，不影响使用。',
+    category: '宿舍',
+    price: 35,
+    originalPrice: 99,
+    condition: 8,
+    pickupSpot: BUILDINGS[3],
+    images: [],
+    sellerId: 'u3',
+    status: 'onSale',
+    wantedCount: 2,
+    createdAt: now - 2 * DAY,
+  },
+  {
+    id: 'p7',
+    title: '斯伯丁 7 号篮球（室内外通用）',
+    desc: '打了一学期，气足、手感好，表皮有正常磨损。附送打气筒，体育课和班赛都能用。',
+    category: '运动',
+    price: 60,
+    originalPrice: 159,
+    condition: 7,
+    pickupSpot: BUILDINGS[8],
+    images: [],
+    sellerId: 'u2',
+    status: 'onSale',
+    wantedCount: 4,
+    createdAt: now - 3 * DAY,
+  },
+  {
+    id: 'p8',
+    title: '羽毛球拍一对（已穿线）',
+    desc: '入门碳素拍，适合周末约球。拉线 24 磅，手胶刚换过，附两个球。买来只打过五六次。',
+    category: '运动',
+    price: 70,
+    originalPrice: 210,
+    condition: 8,
+    pickupSpot: BUILDINGS[8],
+    images: [],
+    sellerId: 'u3',
+    status: 'onSale',
+    wantedCount: 3,
+    createdAt: now - 3 * DAY - 6 * HOUR,
+  },
+  {
+    id: 'p9',
+    title: '尤克里里 23 寸（含琴包和教程）',
+    desc: '大三社团招新时买的，会弹几首简单的歌。琴颈无变形，音准没问题，送变调夹和指套。',
+    category: '乐器',
+    price: 150,
+    originalPrice: 399,
+    condition: 9,
+    pickupSpot: BUILDINGS[0],
+    images: [],
+    sellerId: 'u2',
+    status: 'negotiating',
+    wantedCount: 4,
+    createdAt: now - 4 * DAY,
+  },
+  {
+    id: 'p10',
+    title: '雅马哈 F310 民谣吉他',
+    desc: '大一入的坑，弹了两年，后来忙实习就搁置了。面板无开裂，附琴包、背带、拨片和一沓谱子。',
+    category: '乐器',
+    price: 480,
+    originalPrice: 899,
+    condition: 8,
+    pickupSpot: BUILDINGS[0],
+    images: [],
+    sellerId: 'u3',
+    status: 'onSale',
+    wantedCount: 7,
+    createdAt: now - 5 * DAY,
+  },
+  {
+    id: 'p11',
+    title: '可折叠床上书桌',
+    desc: '实木桌面，折叠后能塞进床缝，期末在床上复习非常方便。已出，留个记录。',
+    category: '宿舍',
+    price: 40,
+    originalPrice: 129,
+    condition: 7,
+    pickupSpot: BUILDINGS[1],
+    images: [],
+    sellerId: 'u1',
+    status: 'sold',
+    wantedCount: 3,
+    createdAt: now - 6 * DAY,
+  },
+  {
+    id: 'p12',
+    title: '四级词汇书 + 调频听力耳机',
+    desc: '四级 550 分上岸，词汇书背了两遍，耳机是学校考试同款。打包出，适合大一的同学。',
+    category: '教材',
+    price: 20,
+    originalPrice: 68,
+    condition: 9,
+    pickupSpot: BUILDINGS[6],
+    images: [],
+    sellerId: 'u2',
+    status: 'onSale',
+    wantedCount: 8,
+    createdAt: now - 6 * DAY - 3 * HOUR,
+  },
+  {
+    id: 'p13',
+    title: '九成新蓝牙耳机（主动降噪）',
+    desc: '用了三个月，功能正常，耳塞已消毒，附充电线和两对备用耳塞。准备换头戴式所以出。',
+    category: '电子',
+    price: 85,
+    originalPrice: 249,
+    condition: 9,
+    pickupSpot: BUILDINGS[6],
+    images: [],
+    sellerId: 'u2',
+    status: 'onSale',
+    wantedCount: 2,
+    createdAt: now - 3 * HOUR,
+  },
+];
+
+// ===== 频道 =====
+export const seedChannels: Channel[] = [
+  { id: 'c1', name: '二手交流', icon: '🛒', members: ['u1', 'u2', 'u3'] },
+  { id: 'c2', name: '搭子', icon: '🤝', members: ['u1', 'u2', 'u3'] },
+  { id: 'c3', name: '求助', icon: '🙋', members: ['u1', 'u2', 'u3', 'u0'] },
+  { id: 'mood', name: '情感树洞', icon: '🌙', members: ['u1', 'u2', 'u3', 'u4'] },
+  { id: 'scenery', name: '风景分享', icon: '🏞️', members: ['u1', 'u2', 'u3'] },
+];
+
+// 频道内的种子消息（conversationId 对应频道 id）
+const channelMessages: Message[] = [
+  // 二手交流
+  { id: 'cm1', conversationId: 'c1', senderId: 'u2', type: 'text', content: '整理宿舍翻出一些用不上的书和文具，有需要的同学说一声，免费送～', isRead: true, createdAt: now - 6 * HOUR },
+  { id: 'cm2', conversationId: 'c1', senderId: 'u3', type: 'text', content: '上周在群里淘的台灯用着特别好，谢谢出给我的同学，祝大家都能捡到宝。', isRead: true, createdAt: now - 5 * HOUR },
+  { id: 'cm3', conversationId: 'c1', senderId: 'u1', type: 'text', content: '交易前记得看一眼对方信用分，当面验货，大家都安心。', isRead: true, createdAt: now - 4 * HOUR },
+  // 搭子
+  { id: 'cm4', conversationId: 'c2', senderId: 'u3', type: 'text', content: '有人晚上一起去操场夜跑吗？配速六分左右，慢跑不卷。', isRead: true, createdAt: now - 9 * HOUR },
+  { id: 'cm5', conversationId: 'c2', senderId: 'u2', type: 'text', content: '我我我，八点体育馆门口集合？跑完顺便去食堂买个烤肠。', isRead: true, createdAt: now - 8 * HOUR },
+  { id: 'cm6', conversationId: 'c2', senderId: 'u1', type: 'text', content: '今天有点事，明晚一定来，记得给我留个位置～', isRead: true, createdAt: now - 7 * HOUR },
+  // 求助
+  { id: 'cm7', conversationId: 'c3', senderId: 'u3', type: 'text', content: '请问三号楼的自习室周末开放吗？想找个安静的地方写课程论文。', isRead: true, createdAt: now - 26 * HOUR },
+  { id: 'cm8', conversationId: 'c3', senderId: 'u2', type: 'text', content: '开的，早上八点到晚上十点，靠窗那排有插座，人一般不多。', isRead: true, createdAt: now - 25 * HOUR },
+  { id: 'cm9', conversationId: 'c3', senderId: 'u0', type: 'text', content: '补充一下：周末二号楼也有开放教室，大家自习时注意保持安静～', isRead: true, createdAt: now - 24 * HOUR },
+  // 情感树洞
+  { id: 'cm10', conversationId: 'mood', senderId: 'u2', type: 'text', content: '今天傍晚的云特别好看，拍下来分享给大家，希望看到的人心情也能好一点。', isRead: true, createdAt: now - 11 * HOUR },
+  { id: 'cm11', conversationId: 'mood', senderId: 'u3', type: 'text', content: '抱抱，最近大家都辛苦了，记得早点睡，明天又是新的一天。', isRead: true, createdAt: now - 10 * HOUR },
+  { id: 'cm12', conversationId: 'mood', senderId: 'u1', type: 'text', content: '树洞里没有评判，慢慢说，我们都在听。', isRead: true, createdAt: now - 9 * HOUR },
+  // 风景分享
+  { id: 'cm13', conversationId: 'scenery', senderId: 'u1', type: 'text', content: '又到了拍银杏的季节，周末有人一起去银杏大道扫街吗？', isRead: true, createdAt: now - 13 * HOUR },
+  { id: 'cm14', conversationId: 'scenery', senderId: 'u2', type: 'text', content: '求机位推荐，想拍一组逆光人像，最好人少一点。', isRead: true, createdAt: now - 12 * HOUR },
+  { id: 'cm15', conversationId: 'scenery', senderId: 'u3', type: 'text', content: '图书馆三楼靠窗的位置，落日的时候整面窗都是金色的。', isRead: true, createdAt: now - 11 * HOUR },
+];
+
+// 保留别名导出，便于按频道单独取用；内容同时已合并进 seedMessages
+export const seedChannelMessages = channelMessages;
+
+// ===== 私聊会话 =====
+export const seedConversations: Conversation[] = [
+  {
+    id: 'conv1',
+    type: 'private',
+    members: ['u1', 'u2'],
+    productId: 'p3',
+    lastMessage: '同学，1000 可以吗？我今天下午就能去拿',
+    updatedAt: now - 8 * MINUTE,
+  },
+  {
+    id: 'conv2',
+    type: 'private',
+    members: ['u1', 'u3'],
+    productId: 'p4',
+    lastMessage: '好的，明晚 7 点在 6 号楼门口见',
+    updatedAt: now - HOUR,
+  },
+  {
+    id: 'conv3',
+    type: 'private',
+    members: ['u1', 'u2'],
+    productId: 'p13',
+    lastMessage: '85 吧，送你一对新耳塞，明晚图书馆门口见',
+    updatedAt: now - 20 * MINUTE,
+  },
+];
+
+export const seedMessages: Message[] = [
+  // 频道种子消息（按 conversationId 归属频道，聊天室可直接筛选）
+  ...channelMessages,
+
+  // 与小林（卖家）：iPad
+  { id: 'm1', conversationId: 'conv1', senderId: 'u2', type: 'product', content: 'p3', isRead: true, createdAt: now - 40 * MINUTE },
+  { id: 'm2', conversationId: 'conv1', senderId: 'u1', type: 'text', content: '学长好，这个 iPad 还在吗？屏幕有没有划痕？', isRead: true, createdAt: now - 36 * MINUTE },
+  { id: 'm3', conversationId: 'conv1', senderId: 'u2', type: 'text', content: '在的，一直贴膜带壳，屏幕很干净，可以当面验机。', isRead: true, createdAt: now - 30 * MINUTE },
+  { id: 'm4', conversationId: 'conv1', senderId: 'u1', type: 'text', content: '同学，1000 可以吗？我今天下午就能去拿', isRead: false, createdAt: now - 8 * MINUTE },
+
+  // 与同学甲（卖家）：鼠标
+  { id: 'm5', conversationId: 'conv2', senderId: 'u3', type: 'product', content: 'p4', isRead: true, createdAt: now - 2 * HOUR },
+  { id: 'm6', conversationId: 'conv2', senderId: 'u1', type: 'text', content: '鼠标还有吗？按键有没有双击问题？', isRead: true, createdAt: now - 110 * MINUTE },
+  { id: 'm7', conversationId: 'conv2', senderId: 'u3', type: 'text', content: '没有，用了半年，按键很顺滑，静音效果也不错。', isRead: true, createdAt: now - 100 * MINUTE },
+  { id: 'm8', conversationId: 'conv2', senderId: 'u1', type: 'text', content: '行，45 我要了，能小刀 5 块吗？', isRead: true, createdAt: now - 70 * MINUTE },
+  { id: 'm9', conversationId: 'conv2', senderId: 'u3', type: 'text', content: '好的，明晚 7 点在 6 号楼门口见', isRead: true, createdAt: now - HOUR },
+
+  // 与小林（卖家）：蓝牙耳机演示剧本
+  { id: 'm10', conversationId: 'conv3', senderId: 'u1', type: 'product', content: 'p13', isRead: true, createdAt: now - 50 * MINUTE },
+  { id: 'm11', conversationId: 'conv3', senderId: 'u1', type: 'text', content: '耳机还在吗？降噪效果怎么样？', isRead: true, createdAt: now - 45 * MINUTE },
+  { id: 'm12', conversationId: 'conv3', senderId: 'u2', type: 'text', content: '在的，九成新，降噪很稳，地铁上几乎听不到报站。', isRead: true, createdAt: now - 40 * MINUTE },
+  { id: 'm13', conversationId: 'conv3', senderId: 'u1', type: 'text', content: '80 可以吗？', isRead: true, createdAt: now - 30 * MINUTE },
+  { id: 'm14', conversationId: 'conv3', senderId: 'u2', type: 'text', content: '85 吧，送你一对新耳塞，明晚图书馆门口见', isRead: false, createdAt: now - 20 * MINUTE },
+];
+
+// ===== 心情帖 =====
+export const seedMoodPosts: MoodPost[] = [
+  {
+    id: 'mp1',
+    authorId: 'u3',
+    mood: '焦虑',
+    content: '期末周真的顶不住了，高数和线代堆在一起，每天图书馆坐到闭馆，还是觉得复习得很慢……',
+    anonymous: true,
+    createdAt: now - 2 * HOUR,
+    replies: [
+      { id: 'mr1', authorId: 'u2', content: '我也是，一起加油！先把老师划的重点过一遍，别什么都想抓。', createdAt: now - 100 * MINUTE },
+      { id: 'mr2', authorId: 'u1', content: '撑住，闭馆前那一小时效率其实最高，早点回去睡一觉更重要。', createdAt: now - 90 * MINUTE },
+    ],
+  },
+  {
+    id: 'mp2',
+    authorId: 'u2',
+    mood: 'emo',
+    content: '第一次离家这么远，今天在食堂吃到番茄鸡蛋面，突然就有点想家了。',
+    anonymous: false,
+    createdAt: now - 5 * HOUR,
+    replies: [
+      { id: 'mr3', authorId: 'u1', content: '抱抱，想家的时候给家里打个电话吧，我昨晚刚打完。', createdAt: now - 4 * HOUR },
+      { id: 'mr4', authorId: 'u3', content: '周末来我们宿舍一起吃火锅，热闹一下就没那么想家了。', createdAt: now - 3 * HOUR },
+    ],
+  },
+  {
+    id: 'mp3',
+    authorId: 'u1',
+    mood: '期待',
+    content: '暗恋的人今天主动来问我借笔记，开心了一整天，又不敢多想。',
+    anonymous: true,
+    createdAt: now - 8 * HOUR,
+    replies: [
+      { id: 'mr5', authorId: 'u2', content: '先当朋友慢慢来，别急着表白，节奏很重要。', createdAt: now - 7 * HOUR },
+      { id: 'mr6', authorId: 'u3', content: '笔记还回去的时候记得带杯奶茶，哈哈。', createdAt: now - 6 * HOUR },
+    ],
+  },
+  {
+    id: 'mp4',
+    authorId: 'u3',
+    mood: '焦虑',
+    content: '明天社团面试，自我介绍已经背了十遍，还是紧张得睡不着。',
+    anonymous: false,
+    createdAt: now - 11 * HOUR,
+    replies: [
+      { id: 'mr7', authorId: 'u2', content: '面试官也是学长学姐，把自己真实的一面说出来就好，加油！', createdAt: now - 10 * HOUR },
+    ],
+  },
+  {
+    id: 'mp5',
+    authorId: 'u2',
+    mood: '开心',
+    content: '军训终于结束了！晒黑了三个度，但和连队的大家关系变得特别好，有点舍不得。',
+    anonymous: false,
+    createdAt: now - 26 * HOUR,
+    replies: [
+      { id: 'mr8', authorId: 'u1', content: '恭喜解放！记得涂晒后修复，过两天就白回来了。', createdAt: now - 25 * HOUR },
+      { id: 'mr9', authorId: 'u3', content: '我们连昨天还一起吃了散伙饭，真的会想念。', createdAt: now - 24 * HOUR },
+      { id: 'mr10', authorId: 'u4', content: '加微信送军训修复面膜，先到先得', createdAt: now - 23 * HOUR, deleted: true },
+    ],
+  },
+  {
+    id: 'mp6',
+    authorId: 'u1',
+    mood: '迷茫',
+    content: '室友总在半夜打游戏开黑语音，说过几次也没用，不知道该不该跟辅导员说。',
+    anonymous: true,
+    createdAt: now - 30 * HOUR,
+    replies: [
+      { id: 'mr11', authorId: 'u2', content: '先认真聊一次，约定一个最晚安静的时间，如果还是不行再找宿管。', createdAt: now - 29 * HOUR },
+      { id: 'mr12', authorId: 'u3', content: '沟通的时候多说自己的感受，比直接指责更有效。', createdAt: now - 28 * HOUR },
+    ],
+  },
+  {
+    id: 'mp7',
+    authorId: 'u2',
+    mood: '平静',
+    content: '晚上绕操场跑了五公里，风很凉，脑子里那些乱糟糟的事好像都被吹散了。',
+    anonymous: false,
+    createdAt: now - 2 * DAY,
+    replies: [
+      { id: 'mr13', authorId: 'u1', content: '跑步真的解压，明天带我一个。', createdAt: now - 2 * DAY + 30 * MINUTE },
+    ],
+  },
+  {
+    id: 'mp8',
+    authorId: 'u3',
+    mood: '开心',
+    content: '拿到了这学期的三等奖学金，虽然不多，但想请室友们喝奶茶。',
+    anonymous: false,
+    createdAt: now - 3 * DAY,
+    replies: [
+      { id: 'mr14', authorId: 'u2', content: '恭喜！请客名单里记得加上我。', createdAt: now - 3 * DAY + HOUR },
+      { id: 'mr15', authorId: 'u1', content: '实至名归，你上个月天天泡图书馆没白费。', createdAt: now - 3 * DAY + 2 * HOUR },
+    ],
+  },
+];
+
+// ===== 风景帖 =====
+export const seedSceneryPosts: SceneryPost[] = [
+  {
+    id: 'sp1',
+    authorId: 'u2',
+    title: '图书馆的落日',
+    content: '五楼靠窗的位置，晚霞把整排书桌都染成了橘色，忍不住停下来拍了一张。',
+    image: svgCover('#f6b26b', '#d96c4f', '图书馆的落日'),
+    location: '图书馆',
+    tags: ['校园', '光影'],
+    likes: ['u1', 'u3'],
+    comments: [
+      { id: 'sc1', authorId: 'u1', content: '这个机位绝了，明天我也去蹲一个。', createdAt: now - 3 * HOUR },
+      { id: 'sc2', authorId: 'u3', content: '每次考试周都能看到这样的天空，算是小小的安慰。', createdAt: now - 2 * HOUR },
+    ],
+    createdAt: now - 5 * HOUR,
+  },
+  {
+    id: 'sp2',
+    authorId: 'u3',
+    title: '银杏大道',
+    content: '风一吹满地金黄，踩上去沙沙响，是秋天最治愈的声音。',
+    image: svgCover('#f7d774', '#c9973f', '银杏大道'),
+    location: '银杏大道',
+    tags: ['校园', '光影'],
+    likes: ['u1', 'u2'],
+    comments: [
+      { id: 'sc3', authorId: 'u2', content: '周末一起去拍照吗？我带相机。', createdAt: now - 20 * HOUR },
+    ],
+    createdAt: now - DAY,
+  },
+  {
+    id: 'sp3',
+    authorId: 'u1',
+    title: '雨后的操场',
+    content: '下过雨的塑胶跑道泛着光，空气里有青草味，跑起来特别舒服。',
+    image: svgCover('#9fb7c9', '#5b7c8d', '雨后的操场'),
+    location: '体育馆',
+    tags: ['校园', '生活'],
+    likes: ['u2'],
+    comments: [
+      { id: 'sc4', authorId: 'u3', content: '这场雨之后温度降了好多，记得加衣服。', createdAt: now - 30 * HOUR },
+    ],
+    createdAt: now - 32 * HOUR,
+  },
+  {
+    id: 'sp4',
+    authorId: 'u2',
+    title: '操场夜色',
+    content: '十点半的操场还有人在跑步，看台的灯把影子拉得很长。',
+    image: svgCover('#2b3a67', '#16213e', '操场夜色'),
+    location: '体育馆',
+    tags: ['夜景', '生活'],
+    likes: ['u1', 'u3'],
+    comments: [
+      { id: 'sc5', authorId: 'u1', content: '夜跑党集合！明晚八点老地方。', createdAt: now - 2 * DAY + 30 * MINUTE },
+    ],
+    createdAt: now - 2 * DAY,
+  },
+  {
+    id: 'sp5',
+    authorId: 'u3',
+    title: '初雪的教学楼',
+    content: '今年冬天的第一场雪，教学楼顶白了一层，走廊里全是举着手机拍照的人。',
+    image: svgCover('#dfefff', '#9db8d2', '初雪的教学楼'),
+    location: '3号楼',
+    tags: ['建筑', '校园'],
+    likes: ['u1', 'u2'],
+    comments: [
+      { id: 'sc6', authorId: 'u2', content: '南方孩子第一次见雪，激动得在楼下转了三圈。', createdAt: now - 3 * DAY + HOUR },
+      { id: 'sc7', authorId: 'u1', content: '记得穿防滑的鞋，楼道口有点结冰。', createdAt: now - 3 * DAY + 2 * HOUR },
+    ],
+    createdAt: now - 3 * DAY,
+  },
+  {
+    id: 'sp6',
+    authorId: 'u1',
+    title: '食堂的烟火气',
+    content: '晚上九点的食堂还有热汤面，窗口的阿姨会多给一勺卤，治愈所有加班的夜晚。',
+    image: svgCover('#f0a868', '#b85450', '食堂的烟火气'),
+    location: '食堂',
+    tags: ['生活'],
+    likes: ['u2', 'u3'],
+    comments: [
+      { id: 'sc8', authorId: 'u3', content: '二楼那家牛肉面真的绝，汤底很香。', createdAt: now - 4 * DAY + HOUR },
+    ],
+    createdAt: now - 4 * DAY,
+  },
+  {
+    id: 'sp7',
+    authorId: 'u2',
+    title: '清晨的湖边',
+    content: '六点半的湖面还有雾，有人在背书，有人在遛狗，校园刚醒过来的样子。',
+    image: svgCover('#cfe3d4', '#7fa8a0', '清晨的湖边'),
+    location: '实验楼',
+    tags: ['校园', '生活'],
+    likes: ['u1'],
+    comments: [
+      { id: 'sc9', authorId: 'u1', content: '早起的人才能看到的限定风景。', createdAt: now - 5 * DAY + 2 * HOUR },
+    ],
+    createdAt: now - 5 * DAY,
+  },
+  {
+    id: 'sp8',
+    authorId: 'u3',
+    title: '宿舍楼的晚霞',
+    content: '洗完衣服抬头，整片天空都是粉紫色的，整栋楼的人都在阳台拍照。',
+    image: svgCover('#f3a6c1', '#8a6fb0', '宿舍楼的晚霞'),
+    location: '4号楼',
+    tags: ['夜景', '建筑'],
+    likes: ['u1', 'u2'],
+    comments: [
+      { id: 'sc10', authorId: 'u2', content: '这张可以直接当壁纸了。', createdAt: now - 6 * DAY + HOUR },
+      { id: 'sc11', authorId: 'u1', content: '住在对面楼，视角刚好反着，明天换个方向看。', createdAt: now - 6 * DAY + 3 * HOUR },
+    ],
+    createdAt: now - 6 * DAY,
+  },
+];

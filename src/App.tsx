@@ -1,0 +1,58 @@
+import { useEffect, useRef } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import Home from './pages/Home';
+import Market from './pages/Market';
+import ProductDetail from './pages/ProductDetail';
+import Publish from './pages/Publish';
+import ChatList from './pages/ChatList';
+import ChatRoom from './pages/ChatRoom';
+import Profile from './pages/Profile';
+import Services from './pages/Services';
+import ServiceList from './pages/ServiceList';
+import MoodSquare from './pages/MoodSquare';
+import ScenerySquare from './pages/ScenerySquare';
+import { runSelfCheck } from './lib/selfCheck';
+
+export const ROUTES = [
+  '/',
+  '/market',
+  '/product/:id',
+  '/publish',
+  '/chat',
+  '/chat/:id',
+  '/profile',
+  '/services',
+  '/services/:id',
+  '/mood',
+  '/scenery',
+];
+
+export default function App() {
+  const checked = useRef(false);
+
+  useEffect(() => {
+    if (checked.current) return;
+    checked.current = true;
+    runSelfCheck(ROUTES);
+  }, []);
+
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="market" element={<Market />} />
+        <Route path="product/:id" element={<ProductDetail />} />
+        <Route path="publish" element={<Publish />} />
+        <Route path="chat" element={<ChatList />} />
+        <Route path="chat/:id" element={<ChatRoom />} />
+        <Route path="profile" element={<Profile />} />
+        <Route path="services" element={<Services />} />
+        <Route path="services/:id" element={<ServiceList />} />
+        <Route path="mood" element={<MoodSquare />} />
+        <Route path="scenery" element={<ScenerySquare />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}
