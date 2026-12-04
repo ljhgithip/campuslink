@@ -8,22 +8,39 @@ import {
   Printer,
   Search,
   ShoppingBag,
+  Sparkles,
   Upload,
   Users,
+  type LucideIcon,
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { useApp } from '../store/AppContext';
 
-const SERVICES = [
-  { id: 'market', label: '二手市场', icon: ShoppingBag, to: '/market', color: 'bg-blue-50 text-blue-600' },
+interface ServiceItem {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  to: string;
+  color: string;
+  badge?: string;
+}
+
+const SERVICES: ServiceItem[] = [
+  { id: 'market', label: '二手市场', icon: ShoppingBag, to: '/market', color: 'bg-blue-50 text-blue-600', badge: '热门' },
   { id: 'publish', label: '发布闲置', icon: Upload, to: '/publish', color: 'bg-rose-50 text-rose-500' },
   { id: 'lost-found', label: '失物招领', icon: Search, to: '/services/lost-found', color: 'bg-amber-50 text-amber-600' },
   { id: 'errand', label: '跑腿代办', icon: Bike, to: '/services/errand', color: 'bg-emerald-50 text-emerald-600' },
   { id: 'print', label: '打印复印', icon: Printer, to: '/services/print', color: 'bg-sky-50 text-sky-600' },
   { id: 'partner', label: '搭子组队', icon: Users, to: '/services/buddy', color: 'bg-purple-50 text-purple-600' },
   { id: 'help', label: '求助问答', icon: HelpCircle, to: '/services/qa', color: 'bg-orange-50 text-orange-600' },
-  { id: 'mood', label: '情感树洞', icon: Moon, to: '/mood', color: 'bg-blue-50 text-blue-500' },
+  { id: 'mood', label: '情感树洞', icon: Moon, to: '/mood', color: 'bg-blue-50 text-blue-500', badge: '推荐' },
   { id: 'scenery', label: '风景广场', icon: ImageIcon, to: '/scenery', color: 'bg-teal-50 text-teal-600' },
+];
+
+const SERVICE_GROUPS = [
+  { title: '交易服务', ids: ['market', 'publish'] },
+  { title: '校园服务', ids: ['lost-found', 'errand', 'print', 'partner', 'help'] },
+  { title: '社区服务', ids: ['mood', 'scenery'] },
 ];
 
 export default function Home() {
@@ -56,26 +73,47 @@ export default function Home() {
           {greeting}，{currentUser?.name ?? '同学'}
         </h1>
         <p className="mt-1 text-xs text-gray-400">今天也要好好生活，顺便把闲置流转起来。</p>
+        <p className="mt-1.5 text-[11px] text-gray-400">演示版本 · 数据仅保存在本机浏览器</p>
       </section>
 
       <section>
         <h2 className="mb-3 text-sm font-semibold text-gray-700">服务广场</h2>
-        <div className="grid grid-cols-3 gap-2.5">
-          {SERVICES.map((service) => {
-            const Icon = service.icon;
-            return (
-              <Link
-                key={service.id}
-                to={service.to}
-                className="flex flex-col items-center gap-2 rounded-2xl bg-white py-3.5 shadow-sm ring-1 ring-gray-100 transition hover:shadow-md"
-              >
-                <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${service.color}`}>
-                  <Icon size={20} />
-                </span>
-                <span className="text-[11px] text-gray-600">{service.label}</span>
-              </Link>
-            );
-          })}
+
+        <div className="mb-3 flex items-start gap-2 rounded-2xl bg-blue-50 px-3.5 py-2.5 text-[11px] leading-5 text-blue-600 ring-1 ring-blue-100">
+          <Sparkles size={14} className="mt-0.5 shrink-0" />
+          <span>CampusLink · 聊天即交易，让闲置在同学间流动起来</span>
+        </div>
+
+        <div className="space-y-3">
+          {SERVICE_GROUPS.map((group) => (
+            <div key={group.title}>
+              <h3 className="mb-2 text-[11px] font-medium text-gray-400">{group.title}</h3>
+              <div className="grid grid-cols-3 gap-2.5">
+                {group.ids.map((id) => {
+                  const service = SERVICES.find((item) => item.id === id);
+                  if (!service) return null;
+                  const Icon = service.icon;
+                  return (
+                    <Link
+                      key={service.id}
+                      to={service.to}
+                      className="relative flex flex-col items-center gap-2 rounded-2xl bg-white py-3.5 shadow-sm ring-1 ring-gray-100 transition hover:shadow-md"
+                    >
+                      {service.badge && (
+                        <span className="absolute right-2 top-2 rounded-full bg-orange-500 px-1.5 py-0.5 text-[9px] font-medium leading-none text-white">
+                          {service.badge}
+                        </span>
+                      )}
+                      <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${service.color}`}>
+                        <Icon size={20} />
+                      </span>
+                      <span className="text-[11px] text-gray-600">{service.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -115,10 +153,6 @@ export default function Home() {
           </div>
         )}
       </section>
-
-      <p className="pb-2 text-center text-[11px] text-gray-400">
-        演示版本，数据仅保存在本机浏览器
-      </p>
     </div>
   );
 }

@@ -13,24 +13,48 @@ const LOCATIONS = Array.from(
 
 const toBase64Image = (svg: string) => `data:image/svg+xml;base64,${btoa(svg)}`;
 
-const sampleImage = (from: string, to: string) =>
-  toBase64Image(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="480" height="360" fill="url(#g)"/><circle cx="376" cy="82" r="46" fill="#ffffff" opacity="0.35"/><path d="M0 360 L140 200 L260 360 Z" fill="#0f172a" opacity="0.12"/><path d="M180 360 L340 170 L480 360 Z" fill="#0f172a" opacity="0.16"/></svg>`,
-  );
-
-const SAMPLE_IMAGES = [
-  sampleImage('#93c5fd', '#6366f1'),
-  sampleImage('#fcd34d', '#f97316'),
-  sampleImage('#6ee7b7', '#0d9488'),
-  sampleImage('#f9a8d4', '#a855f7'),
+// 内联 SVG 简笔风景插画（无任何外部资源）
+const ILLUSTRATIONS = [
+  {
+    key: 'library',
+    label: '图书馆',
+    src: toBase64Image(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dbeafe"/><stop offset="1" stop-color="#eff6ff"/></linearGradient></defs><rect width="480" height="360" fill="url(#sky)"/><circle cx="404" cy="66" r="28" fill="#fcd34d" opacity="0.85"/><path d="M0 318 Q140 292 300 318 T480 312 L480 360 L0 360 Z" fill="#bbf7d0"/><path d="M60 172 L240 84 L420 172 Z" fill="#94a3b8"/><rect x="86" y="172" width="308" height="126" fill="#e2e8f0"/><rect x="86" y="172" width="308" height="8" fill="#cbd5e1"/><rect x="112" y="196" width="14" height="86" fill="#f8fafc"/><rect x="156" y="196" width="14" height="86" fill="#f8fafc"/><rect x="200" y="196" width="14" height="86" fill="#f8fafc"/><rect x="266" y="196" width="14" height="86" fill="#f8fafc"/><rect x="310" y="196" width="14" height="86" fill="#f8fafc"/><rect x="354" y="196" width="14" height="86" fill="#f8fafc"/><rect x="228" y="246" width="24" height="52" fill="#64748b"/><rect x="70" y="298" width="340" height="9" fill="#cbd5e1"/><rect x="54" y="307" width="372" height="9" fill="#e2e8f0"/></svg>`,
+    ),
+  },
+  {
+    key: 'ginkgo',
+    label: '银杏树',
+    src: toBase64Image(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#fffbeb"/></linearGradient></defs><rect width="480" height="360" fill="url(#sky)"/><circle cx="240" cy="150" r="86" fill="#fbbf24"/><circle cx="184" cy="176" r="58" fill="#fcd34d"/><circle cx="298" cy="172" r="52" fill="#f59e0b" opacity="0.9"/><rect x="228" y="214" width="24" height="104" rx="8" fill="#92400e"/><path d="M240 232 L204 206" stroke="#92400e" stroke-width="8" stroke-linecap="round"/><path d="M240 246 L280 220" stroke="#92400e" stroke-width="8" stroke-linecap="round"/><path d="M0 318 Q120 302 240 318 T480 314 L480 360 L0 360 Z" fill="#fde68a"/><ellipse cx="120" cy="286" rx="9" ry="5" fill="#f59e0b" transform="rotate(-18 120 286)"/><ellipse cx="352" cy="300" rx="9" ry="5" fill="#fbbf24" transform="rotate(14 352 300)"/><ellipse cx="300" cy="252" rx="8" ry="4" fill="#f59e0b" opacity="0.8" transform="rotate(-30 300 252)"/></svg>`,
+    ),
+  },
+  {
+    key: 'sunset',
+    label: '落日',
+    src: toBase64Image(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fda4af"/><stop offset="1" stop-color="#fdba74"/></linearGradient></defs><rect width="480" height="360" fill="url(#sky)"/><circle cx="240" cy="238" r="78" fill="#fb923c"/><circle cx="240" cy="238" r="56" fill="#fdba74" opacity="0.55"/><path d="M0 262 L120 214 L250 268 L360 226 L480 270 L480 360 L0 360 Z" fill="#7c2d12" opacity="0.28"/><path d="M0 306 L140 268 L300 312 L480 278 L480 360 L0 360 Z" fill="#431407" opacity="0.55"/><path d="M96 92 q14 -12 28 0" stroke="#7c2d12" stroke-width="4" fill="none" opacity="0.45" stroke-linecap="round"/><path d="M150 116 q12 -10 24 0" stroke="#7c2d12" stroke-width="4" fill="none" opacity="0.35" stroke-linecap="round"/></svg>`,
+    ),
+  },
+  {
+    key: 'night',
+    label: '夜空',
+    src: toBase64Image(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#0f172a"/></linearGradient></defs><rect width="480" height="360" fill="url(#sky)"/><circle cx="372" cy="84" r="60" fill="#fef3c7" opacity="0.12"/><circle cx="372" cy="84" r="40" fill="#fde68a"/><circle cx="356" cy="74" r="7" fill="#fcd34d" opacity="0.6"/><circle cx="386" cy="96" r="5" fill="#fcd34d" opacity="0.5"/><circle cx="86" cy="64" r="2.5" fill="#e2e8f0" opacity="0.85"/><circle cx="150" cy="110" r="2" fill="#e2e8f0" opacity="0.7"/><circle cx="228" cy="58" r="2" fill="#e2e8f0" opacity="0.8"/><circle cx="292" cy="132" r="1.8" fill="#e2e8f0" opacity="0.6"/><path d="M0 300 L60 300 L60 246 L96 246 L96 300 L150 300 L150 268 L190 268 L190 300 L480 300 L480 360 L0 360 Z" fill="#020617"/><rect x="70" y="262" width="8" height="8" fill="#fbbf24" opacity="0.8"/><rect x="160" y="282" width="6" height="6" fill="#fbbf24" opacity="0.7"/><rect x="330" y="316" width="6" height="6" fill="#fbbf24" opacity="0.6"/></svg>`,
+    ),
+  },
 ];
 
-const FALLBACK_GRADIENTS = [
-  'from-sky-200 to-blue-300',
-  'from-amber-200 to-orange-300',
-  'from-emerald-200 to-teal-300',
-  'from-pink-200 to-purple-300',
-];
+const SAMPLE_IMAGES = ILLUSTRATIONS.map((item) => item.src);
+
+// 无图帖子按地点稳定映射到一款插画
+const pickIllustration = (seed: string) => {
+  let sum = 0;
+  for (let index = 0; index < seed.length; index += 1) {
+    sum += seed.charCodeAt(index);
+  }
+  return SAMPLE_IMAGES[sum % SAMPLE_IMAGES.length];
+};
 
 const genId = (prefix: string) =>
   `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -213,35 +237,38 @@ export default function ScenerySquare() {
         </Link>
       </div>
 
-      <div className="flex items-center gap-2">
-        <select
-          value={locationFilter}
-          onChange={(event) => setLocationFilter(event.target.value)}
-          className="w-1/2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-600 outline-none focus:border-blue-400"
-        >
-          <option value="全部">全部地点</option>
-          {LOCATIONS.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-        <div className="flex flex-1 gap-1.5 overflow-x-auto">
-          {['全部', ...SCENERY_TAGS].map((tag) => (
-            <button
-              key={tag}
-              type="button"
-              onClick={() => setTagFilter(tag)}
-              className={`shrink-0 rounded-full px-2.5 py-1.5 text-[11px] transition ${
-                tagFilter === tag
-                  ? 'bg-blue-600 font-medium text-white'
-                  : 'bg-white text-gray-500 ring-1 ring-gray-200'
-              }`}
-            >
-              {tag}
-            </button>
-          ))}
+      <div>
+        <div className="flex items-center gap-2">
+          <select
+            value={locationFilter}
+            onChange={(event) => setLocationFilter(event.target.value)}
+            className="w-1/2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-600 outline-none focus:border-blue-400"
+          >
+            <option value="全部">全部地点</option>
+            {LOCATIONS.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+          <div className="flex flex-1 gap-1.5 overflow-x-auto">
+            {['全部', ...SCENERY_TAGS].map((tag) => (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setTagFilter(tag)}
+                className={`shrink-0 rounded-full px-2.5 py-1.5 text-[11px] transition ${
+                  tagFilter === tag
+                    ? 'bg-blue-600 font-medium text-white'
+                    : 'bg-white text-gray-500 ring-1 ring-gray-200'
+                }`}
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
         </div>
+        <p className="mt-1.5 text-right text-[10px] text-gray-400">← 滑动查看更多 →</p>
       </div>
 
       <form
@@ -264,7 +291,7 @@ export default function ScenerySquare() {
           className="w-full resize-none rounded-xl border border-gray-200 px-3 py-2 text-sm outline-none focus:border-blue-400"
         />
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-start gap-2">
           <select
             value={location}
             onChange={(event) => setLocation(event.target.value)}
@@ -276,7 +303,7 @@ export default function ScenerySquare() {
               </option>
             ))}
           </select>
-          <div className="flex flex-1 gap-1.5 overflow-x-auto">
+          <div className="flex flex-1 flex-wrap gap-1.5">
             {SCENERY_TAGS.map((tag) => (
               <button
                 key={tag}
@@ -305,18 +332,18 @@ export default function ScenerySquare() {
             🏞️
             <span className="mt-0.5 text-[9px] text-gray-400">默认</span>
           </button>
-          {SAMPLE_IMAGES.map((src, index) => (
+          {ILLUSTRATIONS.map((item) => (
             <button
-              key={src}
+              key={item.key}
               type="button"
-              onClick={() => setImage(src)}
+              onClick={() => setImage(item.src)}
               className={`h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 transition ${
-                image === src ? 'border-blue-400' : 'border-transparent'
+                image === item.src ? 'border-blue-400' : 'border-transparent'
               }`}
             >
               <img
-                src={src}
-                alt={`风景示例${index + 1}`}
+                src={item.src}
+                alt={item.label}
                 className="h-full w-full object-cover"
               />
             </button>
@@ -342,8 +369,7 @@ export default function ScenerySquare() {
             const visibleComments = post.comments.filter((comment) => !comment.deleted);
             const isOpen = expanded.has(post.id);
             const liked = post.likes.includes(myId);
-            const fallback =
-              FALLBACK_GRADIENTS[post.location.length % FALLBACK_GRADIENTS.length];
+            const fallbackImage = pickIllustration(post.location);
 
             return (
               <div
@@ -361,11 +387,11 @@ export default function ScenerySquare() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <div
-                      className={`flex h-full w-full items-center justify-center bg-gradient-to-br ${fallback}`}
-                    >
-                      <span className="text-4xl">🏞️</span>
-                    </div>
+                    <img
+                      src={fallbackImage}
+                      alt={post.title}
+                      className="h-full w-full object-cover"
+                    />
                   )}
                   <button
                     type="button"
