@@ -28,7 +28,7 @@ interface ServiceItem {
 const SERVICES: ServiceItem[] = [
   { id: 'market', label: '二手市场', icon: ShoppingBag, to: '/market', color: 'bg-blue-50 text-blue-600', badge: '热门' },
   { id: 'publish', label: '发布闲置', icon: Upload, to: '/publish', color: 'bg-rose-50 text-rose-500' },
-  { id: 'lost-found', label: '失物招领', icon: Search, to: '/services/lost-found', color: 'bg-amber-50 text-amber-600' },
+  { id: 'lost-found', label: '失物招领', icon: Search, to: '/services/lostFound', color: 'bg-amber-50 text-amber-600' },
   { id: 'errand', label: '跑腿代办', icon: Bike, to: '/services/errand', color: 'bg-emerald-50 text-emerald-600' },
   { id: 'print', label: '打印复印', icon: Printer, to: '/services/print', color: 'bg-sky-50 text-sky-600' },
   { id: 'partner', label: '搭子组队', icon: Users, to: '/services/buddy', color: 'bg-purple-50 text-purple-600' },
