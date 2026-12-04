@@ -47,6 +47,15 @@ export interface SceneryPost {
   comments: { id: string; authorId: string; content: string; createdAt: number; deleted?: boolean }[];
   createdAt: number;
 }
+// ===== 求购专区 =====
+export interface WantPost {
+  id: string; authorId: string; title: string; budget: number;
+  desc: string; deadline: string; createdAt: number;
+}
+// ===== 搜索历史 =====
+export interface SearchHistoryItem {
+  id: string; keyword: string; createdAt: number;
+}
 // ===== AI 内容审核 =====
 export type ViolationLevel = 'none' | 'warn' | 'delete' | 'ban';
 export interface ModerationResult {

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Home, MessageCircle, Plus, Store, User } from 'lucide-react';
 import { useApp } from '../store/AppContext';
+import GlobalSearch from './GlobalSearch';
+import BackToTop from './BackToTop';
 
 const NAV_ITEMS = [
   { to: '/', label: '首页', icon: Home, end: true, primary: false },
@@ -41,6 +43,7 @@ function GlobalLoadingBar() {
 
 export default function Layout() {
   const { currentUser } = useApp();
+  const location = useLocation();
   const isBanned = Boolean(
     currentUser?.bannedUntil && currentUser.bannedUntil > Date.now(),
   );
@@ -63,11 +66,18 @@ export default function Layout() {
               <span className="text-xs text-gray-400">信用 {currentUser.credit}</span>
             )}
           </div>
+          <div className="px-4 pb-2.5">
+            <GlobalSearch />
+          </div>
         </header>
 
         <main className="w-full flex-1 px-4 pb-24 pt-4">
-          <Outlet />
+          <div key={location.pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
+
+        <BackToTop />
 
         <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-gray-100 bg-white">
           <div className="flex w-full items-end justify-around px-2 pb-2 pt-2">

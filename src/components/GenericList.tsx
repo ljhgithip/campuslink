@@ -3,6 +3,9 @@ import { Plus, Search, Trash2, X } from 'lucide-react';
 import * as db from '../data/db';
 import type { CollectionKey } from '../data/db';
 import { CRISIS_HELP_MESSAGE, moderateText, recordViolation } from '../lib/ai';
+import { useListStatus } from '../hooks/useListStatus';
+import { useSubmitGuard } from '../hooks/useSubmitGuard';
+import { EmptyState, ErrorState, SkeletonList } from './ListStates';
 
 export interface GenericFieldConfig {
   key: string;
@@ -18,6 +21,12 @@ export interface GenericListConfig {
   fields: GenericFieldConfig[];
   seedData: Record<string, unknown>[];
   storageKey: CollectionKey;
+  /** 卡片底部附加操作区（如「我来接单」），点击不会触发卡片详情 */
+  renderCardAction?: (item: Record<string, unknown>) => ReactNode;
+  /** 发布成功后展示的匹配推荐 */
+  renderMatches?: (values: Record<string, string>) => ReactNode;
+  /** 新建记录时补充的业务字段（如发布人、发布时间） */
+  buildItem?: (values: Record<string, string>) => Record<string, unknown>;
 }
 
 const genId = (prefix: string) =>
@@ -32,12 +41,18 @@ export default function GenericList({
   fields,
   seedData,
   storageKey,
+  renderCardAction,
+  renderMatches,
+  buildItem,
 }: GenericListConfig) {
   const [items, setItems] = useState<Record<string, unknown>[]>([]);
   const [keyword, setKeyword] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
   const [form, setForm] = useState<Record<string, string>>({});
+  const [publishedValues, setPublishedValues] = useState<Record<string, string> | null>(null);
+  const { status, retry } = useListStatus();
+  const { busy, tryStart } = useSubmitGuard();
 
   useEffect(() => {
     const stored = db.getCollection<Record<string, unknown>>(storageKey);
@@ -70,6 +85,7 @@ export default function GenericList({
   };
 
   const handleAdd = () => {
+    if (!tryStart()) return;
     if (!guard()) return;
 
     for (const field of fields) {
@@ -105,9 +121,13 @@ export default function GenericList({
       }
     }
 
-    const item: Record<string, unknown> = { id: genId(storageKey) };
+    const values = { ...form };
+    const item: Record<string, unknown> = {
+      id: genId(storageKey),
+      ...(buildItem ? buildItem(values) : {}),
+    };
     fields.forEach((field) => {
-      const raw = form[field.key] ?? '';
+      const raw = values[field.key] ?? '';
       item[field.key] = field.type === 'number' ? Number(raw) : raw;
     });
 
@@ -115,6 +135,7 @@ export default function GenericList({
     refresh();
     setForm({});
     setShowAdd(false);
+    if (renderMatches) setPublishedValues(values);
   };
 
   const handleDelete = (id: string) => {
@@ -157,11 +178,28 @@ export default function GenericList({
         />
       </div>
 
-      {filtered.length === 0 ? (
-        <p className="rounded-2xl bg-white py-16 text-center text-xs text-gray-400 ring-1 ring-gray-100">
-          <span className="mb-1 block text-2xl">📝</span>
-          暂时没有内容，点击右上角发布一条吧
-        </p>
+      {publishedValues && renderMatches && (
+        <div className="rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-blue-100">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-xs font-semibold text-gray-700">为你匹配</span>
+            <button
+              type="button"
+              onClick={() => setPublishedValues(null)}
+              className="text-[11px] text-gray-400"
+            >
+              收起
+            </button>
+          </div>
+          {renderMatches(publishedValues)}
+        </div>
+      )}
+
+      {status === 'loading' ? (
+        <SkeletonList count={4} />
+      ) : status === 'error' ? (
+        <ErrorState onRetry={retry} />
+      ) : filtered.length === 0 ? (
+        <EmptyState emoji="📝" text="暂时没有内容，点击右上角发布一条吧" />
       ) : (
         <div className="space-y-3">
           {filtered.map((item) => (
@@ -192,6 +230,11 @@ export default function GenericList({
                   </div>
                 ))}
               </div>
+              {renderCardAction && (
+                <div className="mt-2" onClick={(event) => event.stopPropagation()}>
+                  {renderCardAction(item)}
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -283,9 +326,10 @@ export default function GenericList({
             <button
               type="button"
               onClick={handleAdd}
-              className="mt-4 w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white"
+              disabled={busy}
+              className="mt-4 w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white disabled:bg-gray-300"
             >
-              发布
+              {busy ? '发布中…' : '发布'}
             </button>
           </div>
         </div>

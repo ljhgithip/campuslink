@@ -4,6 +4,7 @@ import { Sparkles, Wand2 } from 'lucide-react';
 import * as db from '../data/db';
 import type { Product } from '../types';
 import { BUILDINGS } from '../lib/constants';
+import { useSubmitGuard } from '../hooks/useSubmitGuard';
 import {
   CRISIS_HELP_MESSAGE,
   moderateText,
@@ -40,6 +41,7 @@ export default function Publish() {
   const [pickupSpot, setPickupSpot] = useState(BUILDINGS[0]);
   const [image, setImage] = useState('');
   const [hint, setHint] = useState('');
+  const { busy, tryStart } = useSubmitGuard();
 
   const handleSuggestPrice = () => {
     const original = Number(originalPrice);
@@ -64,6 +66,7 @@ export default function Publish() {
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
+    if (!tryStart()) return;
 
     if (!title.trim()) {
       alert('请填写标题');
@@ -293,9 +296,10 @@ export default function Publish() {
 
       <button
         type="submit"
-        className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition active:scale-[0.99]"
+        disabled={busy}
+        className="w-full rounded-xl bg-blue-600 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition active:scale-[0.99] disabled:bg-gray-300 disabled:shadow-none"
       >
-        发布
+        {busy ? '发布中…' : '发布'}
       </button>
     </form>
   );

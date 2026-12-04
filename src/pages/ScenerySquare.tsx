@@ -5,6 +5,9 @@ import * as db from '../data/db';
 import { useApp } from '../store/AppContext';
 import { BUILDINGS, SCENERY_TAGS } from '../lib/constants';
 import { CRISIS_HELP_MESSAGE, moderateText, recordViolation } from '../lib/ai';
+import { EmptyState, ErrorState, SkeletonList } from '../components/ListStates';
+import { useListStatus } from '../hooks/useListStatus';
+import { useSubmitGuard } from '../hooks/useSubmitGuard';
 import type { SceneryPost } from '../types';
 
 const LOCATIONS = Array.from(
@@ -81,6 +84,8 @@ export default function ScenerySquare() {
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
 
   const myId = currentUser?.id ?? db.getCurrentUserId();
+  const { status, retry } = useListStatus();
+  const { busy, tryStart } = useSubmitGuard();
 
   const list = useMemo(
     () =>
@@ -111,6 +116,7 @@ export default function ScenerySquare() {
 
   const handlePublish = (event: FormEvent) => {
     event.preventDefault();
+    if (!tryStart()) return;
     if (!title.trim() || !desc.trim()) {
       alert('请填写标题和描述');
       return;
@@ -352,17 +358,19 @@ export default function ScenerySquare() {
 
         <button
           type="submit"
-          className="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white"
+          disabled={busy}
+          className="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white disabled:bg-gray-300"
         >
-          发布
+          {busy ? '发布中…' : '发布'}
         </button>
       </form>
 
-      {list.length === 0 ? (
-        <p className="rounded-2xl bg-white py-14 text-center text-xs text-gray-400 ring-1 ring-gray-100">
-          <span className="mb-1 block text-2xl">🏞️</span>
-          这个筛选下还没有风景帖，去分享一张吧
-        </p>
+      {status === 'loading' ? (
+        <SkeletonList count={4} variant="grid" />
+      ) : status === 'error' ? (
+        <ErrorState onRetry={retry} />
+      ) : list.length === 0 ? (
+        <EmptyState emoji="🏞️" text="这个筛选下还没有风景帖，去分享一张吧" />
       ) : (
         <div className="grid grid-cols-2 gap-3">
           {list.map((post) => {
@@ -384,12 +392,14 @@ export default function ScenerySquare() {
                     <img
                       src={post.image}
                       alt={post.title}
+                      loading="lazy"
                       className="h-full w-full object-cover"
                     />
                   ) : (
                     <img
                       src={fallbackImage}
                       alt={post.title}
+                      loading="lazy"
                       className="h-full w-full object-cover"
                     />
                   )}

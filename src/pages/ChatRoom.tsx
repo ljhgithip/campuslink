@@ -7,6 +7,7 @@ import ProductCardMessage from '../components/ProductCardMessage';
 import { clampCredit } from '../types';
 import type { Conversation, Message, Product, User } from '../types';
 import { CRISIS_HELP_MESSAGE, moderateText, recordViolation } from '../lib/ai';
+import { useSubmitGuard } from '../hooks/useSubmitGuard';
 
 const DEFAULT_QUICK_PHRASES = ['还在吗？', '可以便宜一点吗？', '什么时候方便自提？', '好的，谢谢！'];
 const MOOD_QUICK_PHRASES = ['抱抱你', '会好的', '我懂', '慢慢说，我在听'];
@@ -21,6 +22,7 @@ export default function ChatRoom() {
   const navigate = useNavigate();
   const { conversations, channels, messages, products, users, currentUser } = useApp();
   const [input, setInput] = useState('');
+  const { busy: dealBusy, tryStart: tryStartDeal } = useSubmitGuard();
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const readSyncedRef = useRef('');
 
@@ -165,6 +167,7 @@ export default function ChatRoom() {
   };
 
   const handleRequestDeal = () => {
+    if (!tryStartDeal()) return;
     if (!product) return;
     try {
       db.assertNotBanned(currentUserId);
@@ -179,6 +182,7 @@ export default function ChatRoom() {
   };
 
   const handleConfirmDeal = () => {
+    if (!tryStartDeal()) return;
     if (!product) return;
     if (product.sellerId !== currentUserId) {
       alert('只有卖家可以确认成交');
@@ -266,7 +270,8 @@ export default function ChatRoom() {
                 <button
                   type="button"
                   onClick={handleConfirmDeal}
-                  className="rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-medium text-white"
+                  disabled={dealBusy}
+                  className="rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-medium text-white disabled:bg-gray-300"
                 >
                   确认成交
                 </button>
@@ -283,7 +288,8 @@ export default function ChatRoom() {
                 <button
                   type="button"
                   onClick={handleRequestDeal}
-                  className="rounded-lg bg-blue-600 px-3 py-1 text-[11px] font-medium text-white"
+                  disabled={dealBusy}
+                  className="rounded-lg bg-blue-600 px-3 py-1 text-[11px] font-medium text-white disabled:bg-gray-300"
                 >
                   发起成交申请
                 </button>

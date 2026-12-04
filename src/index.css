@@ -16,8 +16,12 @@
 
 /* 所有按钮统一点击反馈 */
 button {
-  transition: transform 0.12s ease, opacity 0.12s ease;
+  transition: transform 0.12s ease, opacity 0.12s ease, filter 0.12s ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled):hover {
+  filter: brightness(0.97);
 }
 
 button:active:not(:disabled) {
@@ -27,6 +31,32 @@ button:active:not(:disabled) {
 
 button:disabled {
   cursor: not-allowed;
+}
+
+/* 路由切换过渡 */
+@keyframes cl-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: cl-page-enter 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+
+  button:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 @keyframes cl-loading {

@@ -19,6 +19,7 @@ import {
   seedChannels,
   seedMoodPosts,
   seedSceneryPosts,
+  seedWants,
 } from './seed';
 
 export type CollectionKey =
@@ -36,7 +37,9 @@ export type CollectionKey =
   | 'events'
   | 'print'
   | 'buddy'
-  | 'qa';
+  | 'qa'
+  | 'wants'
+  | 'searchHistory';
 
 const COLLECTION_KEYS: CollectionKey[] = [
   'users',
@@ -54,6 +57,8 @@ const COLLECTION_KEYS: CollectionKey[] = [
   'print',
   'buddy',
   'qa',
+  'wants',
+  'searchHistory',
 ];
 
 const STORAGE_PREFIX = 'campuslink_';
@@ -77,6 +82,8 @@ const SEED_DATA: Record<CollectionKey, unknown[]> = {
   print: [],
   buddy: [],
   qa: [],
+  wants: seedWants,
+  searchHistory: [],
 };
 
 const cache: Partial<Record<CollectionKey, unknown[]>> = {};

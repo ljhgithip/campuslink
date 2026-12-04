@@ -212,3 +212,72 @@ export function recordViolation(
   db.saveCollection<User>('users', nextUsers);
   db.saveCollection<ViolationRecord>('violationRecords', [record, ...records]);
 }
+
+// 求购关键词 → 校园常见同义词扩展（纯本地规则，不联网、不依赖模型）
+const WANT_KEYWORD_ALIASES: Record<string, string[]> = {
+  高数: ['高数', '高等数学', '数学', '教材'],
+  教材: ['教材', '高等数学', '真题', '词汇'],
+  考研: ['考研', '真题', '英语', '词汇'],
+  英语: ['英语', '四级', '六级', '词汇', '真题'],
+  四级: ['四级', '英语', '词汇', '听力', '耳机'],
+  电动车: ['电动车', '自行车', '单车', '代步'],
+  自行车: ['自行车', '单车', '电动车'],
+  单车: ['单车', '自行车', '电动车'],
+  冰箱: ['冰箱', '宿舍'],
+  台灯: ['台灯', '灯', '宿舍'],
+  书桌: ['书桌', '桌子', '宿舍'],
+  耳机: ['耳机', '蓝牙', '降噪'],
+  吉他: ['吉他', '乐器'],
+  尤克里里: ['尤克里里', '乐器'],
+  篮球: ['篮球', '运动'],
+  羽毛球: ['羽毛球', '球拍', '运动'],
+  鼠标: ['鼠标', '电子'],
+  平板: ['平板', 'ipad', '电子'],
+};
+
+/**
+ * 求购发布后的本地匹配：从在售闲置里按关键词打分，取前 limit 条。
+ * 命中不足时用最新在售商品补齐，保证展示 3 条推荐。
+ */
+export function matchIdleProducts(text: string, limit = 3): Product[] {
+  const pool = db
+    .getCollection<Product>('products')
+    .filter((product) => product.status !== 'sold');
+
+  const normalized = normalizeText(text);
+  const terms = new Set<string>();
+  if (normalized) terms.add(normalized);
+  Object.entries(WANT_KEYWORD_ALIASES).forEach(([keyword, aliases]) => {
+    if (!normalized.includes(normalizeText(keyword))) return;
+    aliases.forEach((alias) => terms.add(normalizeText(alias)));
+  });
+
+  const scored = pool.map((product) => {
+    const title = normalizeText(product.title);
+    const desc = normalizeText(product.desc);
+    const category = normalizeText(product.category);
+    let score = 0;
+    terms.forEach((term) => {
+      if (!term) return;
+      if (title.includes(term)) score += 3;
+      else if (category.includes(term)) score += 2;
+      else if (desc.includes(term)) score += 1;
+    });
+    return { product, score };
+  });
+
+  const picked = scored
+    .filter((item) => item.score > 0)
+    .sort((a, b) => b.score - a.score || b.product.createdAt - a.product.createdAt)
+    .slice(0, limit)
+    .map((item) => item.product);
+
+  if (picked.length < limit) {
+    const rest = [...pool]
+      .filter((product) => !picked.some((item) => item.id === product.id))
+      .sort((a, b) => b.createdAt - a.createdAt);
+    picked.push(...rest.slice(0, limit - picked.length));
+  }
+
+  return picked;
+}

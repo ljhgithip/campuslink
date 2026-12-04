@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Star, Trash2 } from 'lucide-react';
 import * as db from '../data/db';
+import { useSubmitGuard } from '../hooks/useSubmitGuard';
 import { useApp } from '../store/AppContext';
 import { BUILDINGS, CREDIT_MAX, CREDIT_MIN } from '../lib/constants';
 import { CRISIS_HELP_MESSAGE, moderateText, recordViolation } from '../lib/ai';
@@ -102,6 +103,7 @@ export default function Profile() {
 
   const reviewProduct =
     deals.find((product) => product.id === params.get('review')) ?? null;
+  const { busy: reviewBusy, tryStart: tryStartReview } = useSubmitGuard();
 
   const counterpart = useMemo(() => {
     if (!reviewProduct) return null;
@@ -130,6 +132,7 @@ export default function Profile() {
   };
 
   const submitReview = () => {
+    if (!tryStartReview()) return;
     if (!reviewProduct || !counterpart) return;
 
     try {
@@ -601,10 +604,10 @@ export default function Profile() {
             <button
               type="button"
               onClick={submitReview}
-              disabled={!counterpart}
+              disabled={!counterpart || reviewBusy}
               className="mt-4 w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white disabled:bg-gray-300"
             >
-              提交评价
+              {reviewBusy ? '提交中…' : '提交评价'}
             </button>
           </div>
         </div>

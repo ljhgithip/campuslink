@@ -5,6 +5,9 @@ import * as db from '../data/db';
 import { useApp } from '../store/AppContext';
 import { MOODS } from '../lib/constants';
 import { CRISIS_HELP_MESSAGE, moderateText, recordViolation } from '../lib/ai';
+import { EmptyState, ErrorState, SkeletonList } from '../components/ListStates';
+import { useListStatus } from '../hooks/useListStatus';
+import { useSubmitGuard } from '../hooks/useSubmitGuard';
 import type { Mood, MoodPost } from '../types';
 
 const MOOD_EMOJI: Record<Mood, string> = {
@@ -38,6 +41,8 @@ export default function MoodSquare() {
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
 
   const myId = currentUser?.id ?? db.getCurrentUserId();
+  const { status, retry } = useListStatus();
+  const { busy, tryStart } = useSubmitGuard();
 
   const list = useMemo(
     () =>
@@ -68,6 +73,7 @@ export default function MoodSquare() {
 
   const handlePublish = (event: FormEvent) => {
     event.preventDefault();
+    if (!tryStart()) return;
     const text = content.trim();
     if (!text) {
       alert('写下点什么再发布吧');
@@ -238,18 +244,20 @@ export default function MoodSquare() {
           </label>
           <button
             type="submit"
-            className="rounded-full bg-blue-600 px-4 py-1.5 text-xs font-medium text-white"
+            disabled={busy}
+            className="rounded-full bg-blue-600 px-4 py-1.5 text-xs font-medium text-white disabled:bg-gray-300"
           >
-            发布
+            {busy ? '发布中…' : '发布'}
           </button>
         </div>
       </form>
 
-      {list.length === 0 ? (
-        <p className="rounded-2xl bg-white py-14 text-center text-xs text-gray-400 ring-1 ring-gray-100">
-          <span className="mb-1 block text-2xl">🍃</span>
-          这个心情标签下还没有帖子，来写下第一条吧
-        </p>
+      {status === 'loading' ? (
+        <SkeletonList count={3} />
+      ) : status === 'error' ? (
+        <ErrorState onRetry={retry} />
+      ) : list.length === 0 ? (
+        <EmptyState emoji="🍃" text="这个心情标签下还没有帖子，来写下第一条吧" />
       ) : (
         <div className="space-y-3">
           {list.map((post) => {

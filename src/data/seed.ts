@@ -6,6 +6,7 @@ import type {
   Message,
   MoodPost,
   SceneryPost,
+  WantPost,
 } from '../types';
 import { BUILDINGS } from '../lib/constants';
 
@@ -234,6 +235,64 @@ export const seedProducts: Product[] = [
     status: 'onSale',
     wantedCount: 2,
     createdAt: now - 3 * HOUR,
+  },
+];
+
+// ===== 求购专区 =====
+export const seedWants: WantPost[] = [
+  {
+    id: 'w1',
+    authorId: 'u2',
+    title: '求《高等数学》上下册教材',
+    budget: 40,
+    desc: '大一用的第七版就行，有笔记也可以，只要不缺页，期末复习急用。',
+    deadline: '2026-12-15',
+    createdAt: now - 3 * HOUR,
+  },
+  {
+    id: 'w2',
+    authorId: 'u3',
+    title: '求二手电动车（能骑就行）',
+    budget: 600,
+    desc: '通勤用，续航有个二三十公里就够，电池别太老，最好带牌照和充电器。',
+    deadline: '2026-12-20',
+    createdAt: now - 9 * HOUR,
+  },
+  {
+    id: 'w3',
+    authorId: 'u2',
+    title: '求宿舍用小冰箱',
+    budget: 150,
+    desc: '50L 左右就行，制冷正常、噪音小，能帮忙抬到 3 号楼更好。',
+    deadline: '2026-12-18',
+    createdAt: now - DAY,
+  },
+  {
+    id: 'w4',
+    authorId: 'u3',
+    title: '求四级真题 + 调频听力耳机',
+    budget: 30,
+    desc: '下个月考试，真题近五年即可，耳机能正常收台，打包收更省事。',
+    deadline: '2026-12-12',
+    createdAt: now - 26 * HOUR,
+  },
+  {
+    id: 'w5',
+    authorId: 'u2',
+    title: '求护眼台灯或可折叠床上书桌',
+    budget: 45,
+    desc: '期末想在床上复习，台灯要能调光，书桌折叠后能塞进床缝。',
+    deadline: '2026-12-16',
+    createdAt: now - 2 * DAY,
+  },
+  {
+    id: 'w6',
+    authorId: 'u3',
+    title: '求羽毛球拍（单拍也行）',
+    budget: 50,
+    desc: '入门水平，拍框没变形、能正常拉线就行，有球更好。',
+    deadline: '2026-12-22',
+    createdAt: now - 3 * DAY,
   },
 ];
 

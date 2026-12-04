@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom';
+import { EmptyState, ErrorState, SkeletonList } from '../components/ListStates';
+import { useListStatus } from '../hooks/useListStatus';
 import { useApp } from '../store/AppContext';
 
 const formatTime = (timestamp: number) => {
@@ -13,6 +15,7 @@ const formatTime = (timestamp: number) => {
 export default function ChatList() {
   const { conversations, channels, messages, users, currentUser } = useApp();
   const currentUserId = currentUser?.id ?? 'u1';
+  const { status, retry } = useListStatus();
 
   const sortedConversations = [...conversations].sort(
     (a, b) => b.updatedAt - a.updatedAt,
@@ -22,13 +25,16 @@ export default function ChatList() {
     <div className="space-y-5">
       <h1 className="text-xl font-bold text-gray-800">消息</h1>
 
+      {status === 'loading' ? (
+        <SkeletonList count={4} />
+      ) : status === 'error' ? (
+        <ErrorState onRetry={retry} />
+      ) : (
+        <>
       <section>
         <h2 className="mb-2 text-sm font-semibold text-gray-700">私聊</h2>
         {sortedConversations.length === 0 ? (
-          <p className="rounded-2xl bg-white py-10 text-center text-xs text-gray-400 ring-1 ring-gray-100">
-            <span className="mb-1 block text-2xl">💬</span>
-            还没有会话，去市场看看心仪的闲置吧
-          </p>
+          <EmptyState emoji="💬" text="还没有会话，去市场看看心仪的闲置吧" />
         ) : (
           <div className="divide-y divide-gray-50 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100">
             {sortedConversations.map((conversation) => {
@@ -125,6 +131,8 @@ export default function ChatList() {
           })}
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 }

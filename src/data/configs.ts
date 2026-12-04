@@ -1,4 +1,5 @@
 import type { GenericListConfig } from '../components/GenericList';
+import { seedWants } from './seed';
 
 export const lostFound: GenericListConfig = {
   title: '失物招领',
@@ -348,5 +349,20 @@ export const qa: GenericListConfig = {
       tag: '校园生活',
     },
   ],
+};
+
+// 求购专区：列表渲染、发布表单与校验全部复用 GenericList，
+// 种子数据与 db.ts 的 seedWants 保持同一份来源。
+export const wants: GenericListConfig = {
+  title: '求购专区',
+  icon: '📣',
+  storageKey: 'wants',
+  fields: [
+    { key: 'title', label: '物品名', type: 'text' },
+    { key: 'budget', label: '心理价位（元）', type: 'number' },
+    { key: 'desc', label: '描述', type: 'textarea' },
+    { key: 'deadline', label: '截止时间', type: 'date' },
+  ],
+  seedData: seedWants.map((want) => ({ ...want })),
 };
 
