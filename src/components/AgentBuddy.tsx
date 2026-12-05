@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import Agent3D from './Agent3D';
+import Agent3D, { type Agent3DHandle } from './Agent3D';
 import { AGENT_AVATARS } from '../lib/agentAvatar';
 import type { AgentEmotion } from '../types';
 
@@ -10,6 +10,12 @@ const BUBBLES = [
   '今天也要好好生活呀',
   '有烦心事也可以跟我说说',
   '点我，我在这儿呢～',
+];
+
+const TAP_LINES = [
+  ['干嘛呀～', '我在呢！', '嘻嘻，好痒～'],
+  ['哎呀，害羞啦…'],
+  ['别戳啦，我晕了～'],
 ];
 
 const COLLAPSE_KEY = 'campuslink_agent_buddy_collapsed';
@@ -23,10 +29,15 @@ export default function AgentBuddy() {
   const location = useLocation();
   const timers = useRef<number[]>([]);
   const lastBubble = useRef(-1);
+  const agentRef = useRef<Agent3DHandle | null>(null);
+  const dancingRef = useRef(false);
+  const bubbleTimer = useRef(0);
   const [collapsed, setCollapsed] = useState(false);
   const [visible, setVisible] = useState(false);
   const [emotion, setEmotion] = useState<AgentEmotion>('idle');
   const [bubble, setBubble] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [dancing, setDancing] = useState(false);
 
   useEffect(() => {
     try {
@@ -54,7 +65,11 @@ export default function AgentBuddy() {
       setBubble('你好呀，我是小缘～');
     }, 900);
     later(() => setEmotion('idle'), 3900);
-    later(() => setBubble(null), 4300);
+    later(
+      () =>
+        setBubble((current) => (current === '你好呀，我是小缘～' ? null : current)),
+      4300,
+    );
 
     return () => {
       timers.current.forEach((id) => window.clearTimeout(id));
@@ -72,6 +87,11 @@ export default function AgentBuddy() {
       const delay = 8000 + Math.random() * 7000;
       timer = window.setTimeout(() => {
         if (cancelled) return;
+        // 跳舞期间暂停自动切换情绪，避免打断舞蹈
+        if (dancingRef.current) {
+          schedule();
+          return;
+        }
         const acts: AgentEmotion[] = ['happy', 'thinking', 'idle'];
         setEmotion(acts[Math.floor(Math.random() * acts.length)]);
         if (Math.random() < 0.5) {
@@ -80,11 +100,13 @@ export default function AgentBuddy() {
           lastBubble.current = idx;
           setBubble(BUBBLES[idx]);
           window.setTimeout(() => {
-            if (!cancelled) setBubble(null);
+            if (!cancelled) {
+              setBubble((current) => (current === BUBBLES[idx] ? null : current));
+            }
           }, 3200);
         }
         window.setTimeout(() => {
-          if (!cancelled) setEmotion('idle');
+          if (!cancelled && !dancingRef.current) setEmotion('idle');
         }, 1900);
         schedule();
       }, delay);
@@ -99,13 +121,56 @@ export default function AgentBuddy() {
 
   const setCollapsedState = (next: boolean) => {
     setCollapsed(next);
-    if (next) setBubble(null);
+    if (next) {
+      setBubble(null);
+      setMenuOpen(false);
+    }
     try {
       sessionStorage.setItem(COLLAPSE_KEY, next ? '1' : '0');
     } catch {
       // 忽略存储不可用
     }
   };
+
+  // 点击 3D 本体：气泡文案 + 打开气泡菜单（动作由 Agent3D 内部播放）
+  const showBubble = (text: string, duration = 4500) => {
+    window.clearTimeout(bubbleTimer.current);
+    setBubble(text);
+    setMenuOpen(true);
+    bubbleTimer.current = window.setTimeout(() => {
+      setBubble(null);
+      setMenuOpen(false);
+    }, duration);
+  };
+
+  const handleTap = (count: number) => {
+    if (collapsed) return;
+    const lines = TAP_LINES[Math.min(count, 3) - 1] ?? TAP_LINES[0];
+    showBubble(lines[Math.floor(Math.random() * lines.length)]);
+  };
+
+  const handleDance = () => {
+    dancingRef.current = true;
+    setDancing(true);
+    setMenuOpen(false);
+    setBubble('好呀，看我跳个舞～♪');
+    setEmotion('happy');
+    agentRef.current?.dance(5000);
+    window.clearTimeout(bubbleTimer.current);
+    bubbleTimer.current = window.setTimeout(() => {
+      dancingRef.current = false;
+      setDancing(false);
+      setBubble(null);
+      setEmotion('idle');
+    }, 5200);
+  };
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(bubbleTimer.current);
+    },
+    [],
+  );
 
   const isAgentPage = location.pathname.startsWith('/agent');
 
@@ -130,19 +195,44 @@ export default function AgentBuddy() {
           }`}
         >
           {bubble && (
-            <div className="absolute bottom-full right-0 mb-2 w-44 rounded-2xl rounded-br-sm bg-orange-50 px-3 py-2 text-[11px] leading-5 text-orange-700 shadow-sm ring-1 ring-orange-100">
-              <span className="mr-0.5">💛</span>
-              {bubble}
+            <div className="absolute bottom-full right-0 mb-2 w-48 rounded-2xl rounded-br-sm bg-orange-50 px-3 py-2 text-[11px] leading-5 text-orange-700 shadow-sm ring-1 ring-orange-100">
+              <p>
+                <span className="mr-0.5">💛</span>
+                {bubble}
+              </p>
+              {menuOpen && (
+                <div className="mt-1.5 flex gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleDance}
+                    disabled={dancing}
+                    className="rounded-full bg-orange-500 px-2.5 py-1 text-[10px] font-medium text-white disabled:bg-orange-300"
+                  >
+                    ♫ 跳个舞
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/agent')}
+                    className="rounded-full bg-white px-2.5 py-1 text-[10px] font-medium text-orange-600 ring-1 ring-orange-200"
+                  >
+                    聊聊天
+                  </button>
+                </div>
+              )}
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => navigate('/agent')}
-            aria-label="打开 AI 小缘对话"
+          <div
             className="block h-[90px] w-[90px] cursor-pointer drop-shadow-lg"
+            aria-label="点击和 AI 小缘互动"
           >
-            <Agent3D emotion={emotion} size={90} />
-          </button>
+            <Agent3D
+              ref={agentRef}
+              emotion={emotion}
+              size={90}
+              interactive
+              onTap={handleTap}
+            />
+          </div>
           <button
             type="button"
             onClick={() => setCollapsedState(true)}

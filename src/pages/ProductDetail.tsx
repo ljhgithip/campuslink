@@ -4,6 +4,8 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import * as db from '../data/db';
 import { useApp } from '../store/AppContext';
 import { CATEGORY_STYLE, FALLBACK_STYLE } from '../components/ProductCard';
+import FavoriteButton from '../components/FavoriteButton';
+import Breadcrumb from '../components/Breadcrumb';
 import {
   CRISIS_HELP_MESSAGE,
   moderateText,
@@ -169,6 +171,13 @@ export default function ProductDetail() {
 
   return (
     <div className="space-y-4">
+      <Breadcrumb
+        items={[
+          { label: '首页', to: '/' },
+          { label: '二手市场', to: '/market' },
+          { label: '商品详情' },
+        ]}
+      />
       <div className="flex items-center gap-2">
         <Link
           to="/market"
@@ -193,11 +202,14 @@ export default function ProductDetail() {
 
       <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-gray-100">
         <h2 className="text-base font-semibold leading-6 text-gray-800">{product.title}</h2>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-2xl font-bold text-rose-500">¥{product.price}</span>
-          <span className="text-xs text-gray-400 line-through">
-            原价 ¥{product.originalPrice}
-          </span>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <div className="flex items-baseline gap-2">
+            <span className="text-2xl font-bold text-rose-500">¥{product.price}</span>
+            <span className="text-xs text-gray-400 line-through">
+              原价 ¥{product.originalPrice}
+            </span>
+          </div>
+          <FavoriteButton productId={product.id} showLabel />
         </div>
         <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
           <span className="rounded bg-emerald-50 px-2 py-0.5 text-emerald-600">
@@ -207,7 +219,7 @@ export default function ProductDetail() {
             {product.category}
           </span>
           <span className="rounded bg-gray-100 px-2 py-0.5 text-gray-500">
-            {product.pickupSpot} 自提
+            📍 碰面地点 · {product.pickupSpot}
           </span>
           <span className="rounded bg-amber-50 px-2 py-0.5 text-amber-600">
             {product.wantedCount} 人想要

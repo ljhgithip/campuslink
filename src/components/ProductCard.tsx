@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Product } from '../types';
 import { useApp } from '../store/AppContext';
+import FavoriteButton from './FavoriteButton';
 
 export const CATEGORY_STYLE: Record<string, { emoji: string; gradient: string }> = {
   教材: { emoji: '📚', gradient: 'from-amber-200 to-orange-300' },
@@ -40,19 +41,19 @@ export default function ProductCard({ product }: { product: Product }) {
   const seller = users.find((user) => user.id === product.sellerId);
   const style = CATEGORY_STYLE[product.category] ?? FALLBACK_STYLE;
   const cover = product.images.find((src) => Boolean(src));
-  const isNegotiating = product.status === 'negotiating';
   const isSold = product.status === 'sold';
 
   const conditionStyle = resolveCondition(product.condition);
   const canBargain = product.originalPrice > product.price;
   const budgetFriendly = product.price * 2 <= product.originalPrice;
   const isTextbook = product.category === '教材';
+  const saved = Math.max(0, product.originalPrice - product.price);
 
   return (
     <Link
       to={`/product/${product.id}`}
-      className={`group relative block overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 transition ${
-        isSold ? 'grayscale' : 'hover:-translate-y-0.5 hover:shadow-md'
+      className={`group relative block overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100 transition duration-200 ${
+        isSold ? 'grayscale' : 'hover:-translate-y-1 hover:shadow-lg hover:ring-blue-100'
       }`}
     >
       <div className={isSold ? 'opacity-60' : undefined}>
@@ -72,6 +73,14 @@ export default function ProductCard({ product }: { product: Product }) {
           <span className="absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-medium text-white">
             {product.category}
           </span>
+          {product.wantedCount > 0 && (
+            <span className="absolute bottom-2 left-2 rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm">
+              🔥 {product.wantedCount} 人咨询
+            </span>
+          )}
+          <span className="absolute right-2 top-2 z-10">
+            <FavoriteButton productId={product.id} />
+          </span>
         </div>
 
         <div className="space-y-1.5 p-3">
@@ -79,9 +88,16 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.title}
           </h3>
 
-          <div className="flex items-baseline gap-1">
-            <span className="text-base font-bold text-rose-500">¥{product.price}</span>
-            <span className="text-[11px] text-gray-400 line-through">¥{product.originalPrice}</span>
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-lg font-bold text-rose-500">¥{product.price}</span>
+            <span className="text-[10px] text-gray-400 line-through decoration-gray-300">
+              ¥{product.originalPrice}
+            </span>
+            {saved > 0 && (
+              <span className="ml-auto shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600">
+                省 ¥{saved}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap gap-1 text-[10px]">
@@ -105,12 +121,10 @@ export default function ProductCard({ product }: { product: Product }) {
           </div>
 
           <div className="flex items-center justify-between gap-1 text-[11px] text-gray-400">
-            <span className="truncate">卖家信用 {seller ? seller.credit : '--'}</span>
-            {isNegotiating && (
-              <span className="shrink-0 text-[10px] font-medium text-amber-600">
-                {product.wantedCount}人咨询
-              </span>
-            )}
+            <span className="inline-flex items-center gap-0.5 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-600">
+              🛡 信用 {seller ? seller.credit : '--'}
+            </span>
+            <span className="truncate">{product.pickupSpot}</span>
           </div>
         </div>
       </div>

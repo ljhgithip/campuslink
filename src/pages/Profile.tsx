@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Star, Trash2 } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ChevronRight, Star, Trash2 } from 'lucide-react';
 import * as db from '../data/db';
 import { useSubmitGuard } from '../hooks/useSubmitGuard';
 import { useApp } from '../store/AppContext';
 import { BUILDINGS, CREDIT_MAX, CREDIT_MIN } from '../lib/constants';
 import { CRISIS_HELP_MESSAGE, moderateText, recordViolation } from '../lib/ai';
 import GreenAccount from '../components/GreenAccount';
+import GreenLeaderboard from '../components/GreenLeaderboard';
+import OfflineDemo from '../components/OfflineDemo';
 import TrustGraph from '../components/TrustGraph';
 import type {
   Conversation,
@@ -42,7 +44,9 @@ export default function Profile() {
     violationRecords,
     moodPosts,
     sceneryPosts,
+    favorites,
   } = useApp();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
@@ -93,6 +97,21 @@ export default function Profile() {
         .filter((review) => review.targetId === myId)
         .sort((a, b) => b.createdAt - a.createdAt),
     [reviews, myId],
+  );
+
+  const myFavoriteCount = useMemo(
+    () => favorites.filter((item) => item.userId === myId).length,
+    [favorites, myId],
+  );
+
+  const statCards = useMemo(
+    () => [
+      { key: 'published', count: myPublished.length, label: '我发布的' },
+      { key: 'favorites', count: myFavoriteCount, label: '我收藏的' },
+      { key: 'deals', count: deals.length, label: '我的成交' },
+      { key: 'reviews', count: receivedReviews.length, label: '收到的评价' },
+    ],
+    [myPublished.length, myFavoriteCount, deals.length, receivedReviews.length],
   );
 
   const visibleViolations = useMemo(
@@ -363,22 +382,38 @@ export default function Profile() {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5">
-        <div className="rounded-2xl bg-white p-3 text-center shadow-sm ring-1 ring-gray-100">
-          <div className="text-lg font-bold text-gray-800">{myPublished.length}</div>
-          <div className="mt-0.5 text-[11px] text-gray-400">我的发布</div>
-        </div>
-        <div className="rounded-2xl bg-white p-3 text-center shadow-sm ring-1 ring-gray-100">
-          <div className="text-lg font-bold text-gray-800">{deals.length}</div>
-          <div className="mt-0.5 text-[11px] text-gray-400">我的成交</div>
-        </div>
-        <div className="rounded-2xl bg-white p-3 text-center shadow-sm ring-1 ring-gray-100">
-          <div className="text-lg font-bold text-gray-800">{receivedReviews.length}</div>
-          <div className="mt-0.5 text-[11px] text-gray-400">收到的评价</div>
-        </div>
+      <OfflineDemo />
+
+      <div className="grid grid-cols-2 gap-2.5">
+        {statCards.map((card) => (
+          <button
+            key={card.key}
+            type="button"
+            onClick={() => navigate(`/profile/lists/${card.key}`)}
+            className="group flex items-center justify-between rounded-2xl bg-white p-3.5 text-left shadow-sm ring-1 ring-gray-100 transition hover:-translate-y-0.5 hover:bg-blue-50/60 hover:shadow-md active:scale-[0.99]"
+          >
+            <span>
+              <span className="block text-lg font-bold text-gray-800 transition group-hover:text-blue-600">
+                {card.count}
+              </span>
+              <span className="mt-0.5 block text-[11px] text-gray-400">{card.label}</span>
+            </span>
+            <ChevronRight
+              size={16}
+              className="shrink-0 text-gray-300 transition group-hover:translate-x-0.5 group-hover:text-blue-500"
+            />
+          </button>
+        ))}
       </div>
 
       <GreenAccount deals={deals} />
+
+      <GreenLeaderboard
+        products={products}
+        conversations={conversations}
+        users={users}
+        currentUserId={myId}
+      />
 
       <TrustGraph />
 

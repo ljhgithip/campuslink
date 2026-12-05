@@ -16,8 +16,27 @@ const CARBON_FACTORS: Array<[category: string, kg: number, label: string]> = [
 /** 固定换算系数：一棵树每年约吸收 18.3kg CO₂（公开数据取整） */
 const KG_PER_TREE = 18.3;
 
-function factorFor(category: string): number {
+/** 绿色积分换算：1kg 减碳 ≈ 10 积分 */
+export const GREEN_POINTS_PER_KG = 10;
+
+/** 绿色达人徽章分档 */
+export const GREEN_BADGES = [
+  { points: 100, name: '绿色新人', emoji: '🌱' },
+  { points: 300, name: '绿色达人', emoji: '🌿' },
+  { points: 500, name: '绿色先锋', emoji: '🌳' },
+];
+
+export function factorFor(category: string): number {
   return CARBON_FACTORS.find(([name]) => name === category)?.[1] ?? 5;
+}
+
+/** 按已成交商品估算减碳量（kg） */
+export function carbonOf(deals: Product[]): number {
+  return Math.round(deals.reduce((sum, product) => sum + factorFor(product.category), 0) * 10) / 10;
+}
+
+export function pointsOf(carbon: number): number {
+  return Math.round(carbon * GREEN_POINTS_PER_KG);
 }
 
 function formatNumber(value: number): string {
@@ -74,11 +93,11 @@ export default function GreenAccount({ deals }: { deals: Product[] }) {
   const [showCard, setShowCard] = useState(false);
 
   const items = deals.length;
-  const carbon = Math.round(
-    deals.reduce((sum, product) => sum + factorFor(product.category), 0) * 10,
-  ) / 10;
+  const carbon = carbonOf(deals);
+  const points = pointsOf(carbon);
   const trees = Math.round((carbon / KG_PER_TREE) * 10) / 10;
   const cardUri = buildShareCard(items, carbon, trees);
+  const nextBadge = GREEN_BADGES.find((badge) => points < badge.points);
 
   return (
     <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-emerald-500 to-lime-500 p-4 text-white shadow-sm">
@@ -94,6 +113,45 @@ export default function GreenAccount({ deals }: { deals: Product[] }) {
           <p className="mt-0.5 text-[11px] text-emerald-50/90">
             已成交 {items} 件闲置，让它们继续被使用
           </p>
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-end justify-between rounded-xl bg-white/12 px-3 py-2">
+        <div>
+          <div className="text-[10px] text-emerald-50/85">绿色积分</div>
+          <div className="text-[9px] text-emerald-50/70">1kg 减碳 ≈ 10 积分</div>
+        </div>
+        <div className="text-right">
+          <span className="text-xl font-bold">{points}</span>
+          <span className="ml-0.5 text-[10px] text-emerald-50/85">分</span>
+        </div>
+      </div>
+
+      <div className="mt-2.5">
+        <div className="flex items-center justify-between text-[10px] text-emerald-50/85">
+          <span>绿色达人徽章</span>
+          <span>
+            {nextBadge ? `距「${nextBadge.name}」还差 ${nextBadge.points - points} 分` : '已解锁全部徽章'}
+          </span>
+        </div>
+        <div className="mt-1.5 grid grid-cols-3 gap-2">
+          {GREEN_BADGES.map((badge) => {
+            const unlocked = points >= badge.points;
+            return (
+              <div
+                key={badge.points}
+                className={`rounded-xl px-2 py-2 text-center ${
+                  unlocked ? 'bg-white/20' : 'bg-white/10 opacity-50'
+                }`}
+              >
+                <div className="text-lg leading-6">{badge.emoji}</div>
+                <div className="text-[10px] font-medium">{badge.name}</div>
+                <div className="text-[9px] text-emerald-50/80">
+                  {unlocked ? '已解锁' : `${badge.points} 分`}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
+import Breadcrumb from '../components/Breadcrumb';
 import WantsBoard from '../components/WantsBoard';
 import { EmptyState, ErrorState, SkeletonList } from '../components/ListStates';
 import { useListStatus } from '../hooks/useListStatus';
@@ -62,6 +63,14 @@ export default function Market() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-bold text-gray-800">二手市场</h1>
+
+      <Breadcrumb
+        items={[
+          { label: '首页', to: '/' },
+          { label: '二手市场', to: '/market' },
+          { label: category === '全部' ? '全部在售' : category },
+        ]}
+      />
 
       <div className="flex gap-1 rounded-full bg-white p-1 shadow-sm ring-1 ring-gray-100">
         {TABS.map((item) => (

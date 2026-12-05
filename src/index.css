@@ -3,6 +3,27 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --cl-bg: #e2e8f0;
+    --cl-surface: #ffffff;
+    --cl-surface-soft: #f9fafb;
+    --cl-text: #1f2937;
+    --cl-text-muted: #9ca3af;
+    --cl-border: #f3f4f6;
+    --cl-input: #ffffff;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --cl-bg: #0b1220;
+    --cl-surface: #121f33;
+    --cl-surface-soft: #0f1a2b;
+    --cl-text: #e5edf8;
+    --cl-text-muted: #8fa3bd;
+    --cl-border: #22344c;
+    --cl-input: #0f1a2b;
+  }
+
   html {
     font-family: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
       'Microsoft YaHei', sans-serif;
@@ -10,8 +31,167 @@
 
   body {
     @apply bg-slate-200/70 text-gray-800;
+    background-color: var(--cl-bg);
+    color: var(--cl-text);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
+}
+
+/* ===== 深色模式：用 CSS 变量与全局覆盖适配全站 ===== */
+html.dark body {
+  background-color: var(--cl-bg);
+  color: var(--cl-text);
+}
+
+html.dark .bg-slate-200\/70 {
+  background-color: var(--cl-bg) !important;
+}
+
+html.dark .bg-gray-50 {
+  background-color: var(--cl-surface-soft) !important;
+}
+
+html.dark .bg-white {
+  background-color: var(--cl-surface) !important;
+}
+
+html.dark .bg-white\/90,
+html.dark .bg-white\/95 {
+  background-color: rgba(18, 31, 51, 0.94) !important;
+}
+
+html.dark .bg-gray-100 {
+  background-color: #1a2a41 !important;
+}
+
+html.dark .bg-gray-200 {
+  background-color: #24364f !important;
+}
+
+html.dark .text-gray-800 {
+  color: var(--cl-text) !important;
+}
+
+html.dark .text-gray-700 {
+  color: #cdd9e8 !important;
+}
+
+html.dark .text-gray-600 {
+  color: #b3c3d7 !important;
+}
+
+html.dark .text-gray-500 {
+  color: #93a8c1 !important;
+}
+
+html.dark .text-gray-400 {
+  color: #7f93ad !important;
+}
+
+html.dark .text-gray-300 {
+  color: #64748b !important;
+}
+
+html.dark .border-gray-100,
+html.dark .border-gray-50,
+html.dark .ring-gray-100,
+html.dark .ring-gray-200 {
+  border-color: var(--cl-border) !important;
+}
+
+html.dark .border-gray-200,
+html.dark .border-gray-300 {
+  border-color: #2a3f5a !important;
+}
+
+html.dark .divide-gray-50 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e2f47 !important;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  background-color: var(--cl-input);
+  color: var(--cl-text);
+  border-color: #2a3f5a;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+/* 浅色底色的彩色标签在深色下统一降亮 */
+html.dark .bg-blue-50 {
+  background-color: rgba(37, 99, 235, 0.18) !important;
+}
+html.dark .text-blue-600,
+html.dark .text-blue-500 {
+  color: #7cb2ff !important;
+}
+html.dark .bg-emerald-50,
+html.dark .bg-teal-50 {
+  background-color: rgba(16, 185, 129, 0.16) !important;
+}
+html.dark .text-emerald-600 {
+  color: #4ade9f !important;
+}
+html.dark .bg-amber-50,
+html.dark .bg-orange-50 {
+  background-color: rgba(245, 158, 11, 0.16) !important;
+}
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-orange-600 {
+  color: #fbbf6b !important;
+}
+html.dark .bg-rose-50,
+html.dark .bg-red-50 {
+  background-color: rgba(244, 63, 94, 0.16) !important;
+}
+html.dark .text-rose-500,
+html.dark .text-red-500 {
+  color: #fb8fa1 !important;
+}
+html.dark .bg-indigo-50,
+html.dark .bg-sky-50,
+html.dark .bg-lime-50,
+html.dark .bg-fuchsia-50,
+html.dark .bg-purple-50 {
+  background-color: rgba(99, 102, 241, 0.16) !important;
+}
+html.dark .text-indigo-600,
+html.dark .text-sky-600,
+html.dark .text-purple-600 {
+  color: #a5b4fc !important;
+}
+
+/* 少数浅色渐变卡片（AI 小缘横幅、教材助手入口）在深色下换成深色渐变 */
+html.dark .from-orange-50 {
+  --tw-gradient-from: #1c2a3d var(--tw-gradient-from-position) !important;
+}
+html.dark .via-amber-50 {
+  --tw-gradient-via: #1c2a3d var(--tw-gradient-via-position) !important;
+}
+html.dark .to-white {
+  --tw-gradient-to: var(--cl-surface) var(--tw-gradient-to-position) !important;
+}
+html.dark .from-emerald-50 {
+  --tw-gradient-from: #14283a var(--tw-gradient-from-position) !important;
+}
+html.dark .to-lime-50 {
+  --tw-gradient-to: #16283a var(--tw-gradient-to-position) !important;
+}
+
+/* 绿色榜 SVG：深色下普通行文字/进度条轨道的对比度 */
+html.dark svg[aria-label="校园绿色榜 TOP10"] text[fill="#475569"],
+html.dark svg[aria-label="校园绿色榜 TOP10"] text[fill="#64748B"],
+html.dark svg[aria-label="校园绿色榜 TOP10"] text[fill="#94A3B8"] {
+  fill: #b6c7dd !important;
+}
+html.dark svg[aria-label="校园绿色榜 TOP10"] rect[fill="#F1F5F9"] {
+  fill: #22344c !important;
 }
 
 /* 所有按钮统一点击反馈 */

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Bike,
+  BookOpen,
   HelpCircle,
   Image as ImageIcon,
   Moon,
@@ -126,6 +127,22 @@ export default function Home() {
             ))}
           </div>
         </div>
+
+        <Link
+          to="/textbooks"
+          className="mb-4 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-emerald-50 to-lime-50 px-3.5 py-3 ring-1 ring-emerald-100 transition hover:shadow-md"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm">
+            <BookOpen size={19} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[12px] font-semibold text-gray-800">教材助手</span>
+            <span className="mt-0.5 block truncate text-[10px] text-gray-500">
+              选专业 + 学期，按课程匹配 ISBN、常见价与校内转让
+            </span>
+          </span>
+          <span className="shrink-0 text-[10px] font-medium text-emerald-600">去匹配 →</span>
+        </Link>
 
         <div className="space-y-3">
           {SERVICE_GROUPS.map((group) => (

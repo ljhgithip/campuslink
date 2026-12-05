@@ -7,6 +7,8 @@ import GlobalSearch from './GlobalSearch';
 import BackToTop from './BackToTop';
 import AgentBuddy from './AgentBuddy';
 import Onboarding from './Onboarding';
+import ThemeToggle from './ThemeToggle';
+import Footer from './Footer';
 
 const NAV_ITEMS = [
   { to: '/', label: '首页', icon: Home, end: true, primary: false },
@@ -87,9 +89,12 @@ export default function Layout() {
         <header className="sticky top-0 z-30 border-b border-gray-100 bg-white/90 backdrop-blur">
           <div className="flex h-14 w-full items-center justify-between px-4">
             <span className="text-lg font-bold tracking-tight text-blue-600">CampusLink</span>
-            {currentUser && (
-              <span className="text-xs text-gray-400">信用 {currentUser.credit}</span>
-            )}
+            <div className="flex items-center gap-2">
+              {currentUser && (
+                <span className="text-xs text-gray-400">信用 {currentUser.credit}</span>
+              )}
+              <ThemeToggle />
+            </div>
           </div>
           <div className="px-4 pb-2.5">
             <GlobalSearch />
@@ -99,6 +104,7 @@ export default function Layout() {
         <main className="w-full flex-1 px-4 pb-24 pt-4">
           <div key={location.pathname} className="page-enter">
             <Outlet />
+            <Footer />
           </div>
         </main>
 

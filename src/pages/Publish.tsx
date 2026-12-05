@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Sparkles, Wand2 } from 'lucide-react';
 import * as db from '../data/db';
 import type { Product } from '../types';
-import { BUILDINGS } from '../lib/constants';
+import { BUILDINGS, PICKUP_SPOTS } from '../lib/constants';
 import { useSubmitGuard } from '../hooks/useSubmitGuard';
 import {
   CRISIS_HELP_MESSAGE,
@@ -254,6 +254,26 @@ export default function Publish() {
                 </option>
               ))}
             </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="text-xs font-medium text-gray-500">校内碰面地点（快捷选择）</label>
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            {PICKUP_SPOTS.map((spot) => (
+              <button
+                key={spot}
+                type="button"
+                onClick={() => setPickupSpot(spot)}
+                className={`rounded-full px-2.5 py-1 text-[11px] transition ${
+                  pickupSpot === spot
+                    ? 'bg-blue-600 font-medium text-white'
+                    : 'bg-gray-50 text-gray-500 ring-1 ring-gray-200'
+                }`}
+              >
+                {spot}
+              </button>
+            ))}
           </div>
         </div>
 

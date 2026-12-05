@@ -23,6 +23,7 @@ import {
   seedReviews,
   seedFriends,
   seedFriendRequests,
+  seedFavorites,
 } from './seed';
 
 export type CollectionKey =
@@ -46,7 +47,8 @@ export type CollectionKey =
   | 'agentChats'
   | 'friends'
   | 'friendRequests'
-  | 'buddies';
+  | 'buddies'
+  | 'favorites';
 
 const COLLECTION_KEYS: CollectionKey[] = [
   'users',
@@ -70,6 +72,7 @@ const COLLECTION_KEYS: CollectionKey[] = [
   'friends',
   'friendRequests',
   'buddies',
+  'favorites',
 ];
 
 const STORAGE_PREFIX = 'campuslink_';
@@ -99,6 +102,7 @@ const SEED_DATA: Record<CollectionKey, unknown[]> = {
   friends: seedFriends,
   friendRequests: seedFriendRequests,
   buddies: [],
+  favorites: seedFavorites,
 };
 
 const cache: Partial<Record<CollectionKey, unknown[]>> = {};

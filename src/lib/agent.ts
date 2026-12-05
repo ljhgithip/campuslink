@@ -7,6 +7,7 @@
  */
 import * as db from '../data/db';
 import type { AgentEmotion, Product, User } from '../types';
+import { matchTextbooks as matchTextbookLibrary, type Textbook } from './textbooks';
 import { matchIdleProducts, suggestPrice } from './ai';
 import { POLICY_CARDS } from './policyCards';
 
@@ -21,6 +22,7 @@ export type AgentIntent =
   | 'policy'
   | 'credit'
   | 'navigate'
+  | 'textbook'
   | 'chat';
 
 export type PendingIntent = 'publish' | 'pricing' | 'search' | 'recommend' | null;
@@ -38,6 +40,10 @@ export interface AgentSlots {
   price?: number;
   /** 成新度 1-10 */
   condition?: number;
+  /** 专业（教材匹配用） */
+  major?: string;
+  /** 学期，如「大一上」「大二」 */
+  semester?: string;
 }
 
 export interface AgentState {
@@ -75,6 +81,8 @@ export interface AgentReply {
   emotion?: AgentEmotion;
   /** 工具返回的商品列表（最多 3 条），供界面渲染可点卡片 */
   products?: Product[];
+  /** 教材匹配结果，供界面渲染教材卡片 */
+  textbooks?: Textbook[];
   /** 交给下一轮的上下文状态 */
   state: AgentState;
 }
@@ -84,7 +92,8 @@ export type ToolName =
   | 'localPricing'
   | 'getCredit'
   | 'recommendForWant'
-  | 'navigateTo';
+  | 'navigateTo'
+  | 'matchTextbooks';
 
 export interface ToolResult {
   name: ToolName;
@@ -194,12 +203,23 @@ const INTENT_KEYWORDS: Record<Exclude<AgentIntent, 'chat'>, WeightedKeyword[]> =
     ['回首页', 2],
     ['首页', 1],
   ],
+  textbook: [
+    ['教材推荐', 7],
+    ['教材助手', 7],
+    ['用什么教材', 6],
+    ['什么教材', 5],
+    ['哪些教材', 5],
+    ['教材', 4],
+    ['课本', 3],
+    ['专业书', 4],
+  ],
 };
 
 const INTENT_ORDER: Array<Exclude<AgentIntent, 'chat'>> = [
   'publish',
   'pricing',
   'search',
+  'textbook',
   'recommend',
   'policy',
   'credit',
@@ -341,6 +361,12 @@ function extractSlots(text: string): AgentSlots {
   const keyword = extractKeyword(text);
   if (keyword) slots.keyword = keyword;
 
+  // 教材匹配：专业 + 学期
+  const majorHit = ['功能材料', '计算机', '经管', '材料'].find((word) => text.includes(word));
+  if (majorHit) slots.major = majorHit === '材料' ? '功能材料' : majorHit;
+  const semesterHit = text.match(/(大一|大二|大三|大四)(上|下)?/);
+  if (semesterHit) slots.semester = `${semesterHit[1]}${semesterHit[2] ?? ''}`;
+
   return slots;
 }
 
@@ -434,6 +460,16 @@ const tools: Record<ToolName, (slots: AgentSlots, userId: string) => ToolResult>
       payload: resolveRoute(key).to,
     };
   },
+
+  matchTextbooks(slots) {
+    const list = matchTextbookLibrary(slots.major, slots.semester);
+    return {
+      name: 'matchTextbooks',
+      summary: `按「${slots.major ?? '全部专业'} / ${slots.semester ?? '全部学期'}」匹配到 ${list.length} 本教材`,
+      action: { type: 'navigate', to: '/textbooks', label: '打开教材助手' },
+      payload: list,
+    };
+  },
 };
 
 const ROUTES: Array<[pattern: RegExp, to: string, label: string]> = [
@@ -509,6 +545,22 @@ export function respond(input: string, context: AgentContext): AgentReply {
       '无',
       '用户取消当前多轮任务',
       state,
+    );
+  }
+
+  // 跳舞彩蛋：本地动作，不涉及联网或模型调用
+  if (/(跳个舞|跳支舞|跳舞|来段舞|蹦一个)/.test(text)) {
+    state.intent = null;
+    state.pending = null;
+    return finish(
+      '好呀，看我跳个舞～音乐起！♪',
+      'chat',
+      state.slots,
+      '无',
+      '用户要求跳舞，播放约 5 秒舞蹈动作后自动恢复',
+      state,
+      undefined,
+      'happy',
     );
   }
 
@@ -659,6 +711,45 @@ export function respond(input: string, context: AgentContext): AgentReply {
         { type: 'search', keyword, label: `搜索「${keyword}」` },
       );
       return { ...reply, products: list.slice(0, 3) };
+    }
+
+    case 'textbook': {
+      const result = tools.matchTextbooks(state.slots, context.userId);
+      const list = result.payload as Textbook[];
+      const action: AgentAction = {
+        type: 'navigate',
+        to: '/textbooks',
+        label: '打开教材助手',
+      };
+
+      if (list.length === 0) {
+        return finish(
+          '暂时没有匹配到教材，可以告诉我专业（计算机 / 经管 / 功能材料）或学期（大一上、大二下…）再试试。',
+          intent,
+          state.slots,
+          'matchTextbooks',
+          result.summary,
+          state,
+          action,
+          'thinking',
+        );
+      }
+
+      const lines = list
+        .slice(0, 4)
+        .map((book, index) => `${index + 1}. ${book.course}（ISBN ${book.isbn}，约 ¥${book.commonPrice}）`)
+        .join('\n');
+      const reply = finish(
+        `按你的专业/学期找到 ${list.length} 本常用教材：\n${lines}\n教材库为内置示例数据，可去教材助手查看 ISBN、常见价和校内转让情况。`,
+        intent,
+        state.slots,
+        'matchTextbooks',
+        result.summary,
+        state,
+        action,
+        'happy',
+      );
+      return { ...reply, textbooks: list.slice(0, 4) };
     }
 
     case 'recommend': {

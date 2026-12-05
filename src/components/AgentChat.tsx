@@ -5,10 +5,12 @@ import * as db from '../data/db';
 import { useApp } from '../store/AppContext';
 import { respond, type AgentAction, type AgentState } from '../lib/agent';
 import { AGENT_AVATARS, getAgentAvatar, getAgentTone } from '../lib/agentAvatar';
-import Agent3D from './Agent3D';
+import Agent3D, { type Agent3DHandle } from './Agent3D';
 import type { AgentChat as AgentChatMessage, Product } from '../types';
+import type { Textbook } from '../lib/textbooks';
 
 const QUICK_ASKS = ['帮我卖高数书', '有没有二手电动车', '我的信用分', '最近有什么政策'];
+const DANCE_PATTERN = /(跳个舞|跳支舞|跳舞|来段舞|蹦一个)/;
 
 function loadMessages(userId: string): AgentChatMessage[] {
   return db
@@ -67,12 +69,38 @@ export default function AgentChat() {
     id: string;
     action?: AgentAction;
     products?: Product[];
+    textbooks?: Textbook[];
   } | null>(null);
   const [sending, setSending] = useState(false);
   const [dealCare, setDealCare] = useState(false);
   const [idleHint, setIdleHint] = useState(false);
   const idleHinted = useRef(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const agentRef = useRef<Agent3DHandle | null>(null);
+  const tapBubbleTimer = useRef(0);
+  const [tapBubble, setTapBubble] = useState<string | null>(null);
+  const [dancing, setDancing] = useState(false);
+
+  // 对话中的点击只做轻量反馈，不改变当前对话情绪
+  const handleTap = (count: number) => {
+    const text = count >= 3 ? '别戳啦，我在听～' : count === 2 ? '嘻嘻，好痒～' : '我在呢～';
+    setTapBubble(text);
+    window.clearTimeout(tapBubbleTimer.current);
+    tapBubbleTimer.current = window.setTimeout(() => setTapBubble(null), 1800);
+  };
+
+  const startDance = () => {
+    agentRef.current?.dance(5000);
+    setDancing(true);
+    window.setTimeout(() => setDancing(false), 5200);
+  };
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(tapBubbleTimer.current);
+    },
+    [],
+  );
 
   // 首次使用：写入一条欢迎语（走 agentChats 集合，按 userId 隔离）
   useEffect(() => {
@@ -140,6 +168,7 @@ export default function AgentChat() {
   }, [messages.length, dealCare, idleHint]);
 
   const productCards = live?.products ?? [];
+  const textbookCards = live?.textbooks ?? [];
 
   const latestAgent = [...messages].reverse().find((message) => message.role === 'agent');
   const caringNow = latestAgent?.emotion === 'caring' && !latestAgent.care;
@@ -183,11 +212,17 @@ export default function AgentChat() {
       id: agentMessage.id,
       action: reply.action,
       products: reply.products ?? [],
+      textbooks: reply.textbooks ?? [],
     });
     setMessages(loadMessages(userId));
     setInput('');
     setIdleHint(false);
     setSending(false);
+
+    // 对话里说「跳舞」：临时播放 5 秒舞蹈，结束自动回到当前情绪
+    if (DANCE_PATTERN.test(text)) {
+      startDance();
+    }
   };
 
   const handleSubmit = (event: FormEvent) => {
@@ -229,13 +264,29 @@ export default function AgentChat() {
 
       {/* 形象展示区 */}
       <div className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50 to-white px-4 py-3 ring-1 ring-orange-100">
-        <Agent3D emotion={latestAgent?.emotion ?? 'idle'} size={150} />
+        <div className="relative shrink-0">
+          <Agent3D
+            ref={agentRef}
+            emotion={latestAgent?.emotion ?? 'idle'}
+            size={150}
+            interactive
+            lightTap
+            onTap={handleTap}
+          />
+          {tapBubble && (
+            <div className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/95 px-2 py-0.5 text-[10px] text-orange-600 shadow-sm ring-1 ring-orange-100">
+              {tapBubble}
+            </div>
+          )}
+        </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-gray-800">小缘</p>
           <p className="mt-0.5 text-[11px] leading-5 text-gray-500">
             会估价、找闲置、查信用，也会听你说说话。
           </p>
-          <p className="mt-1 text-[10px] text-orange-500">表情与动作由本地规则驱动</p>
+          <p className="mt-1 text-[10px] text-orange-500">
+            {dancing ? '♪ 跳舞中，马上回来～' : '表情与动作由本地规则驱动，点我试试'}
+          </p>
         </div>
       </div>
 
@@ -309,6 +360,24 @@ export default function AgentChat() {
                             ¥{product.price}
                           </span>
                         </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {isLive && textbookCards.length > 0 && (
+                    <div className="mt-2 space-y-1.5">
+                      <span className="text-[10px] text-gray-400">匹配教材 · 内置示例数据</span>
+                      {textbookCards.map((book) => (
+                        <Link
+                          key={book.isbn}
+                          to={`/textbooks?major=${encodeURIComponent(book.major)}&semester=${encodeURIComponent(book.semester)}`}
+                          className="flex w-full items-center justify-between gap-2 rounded-lg bg-emerald-50/70 px-2.5 py-1.5 ring-1 ring-emerald-100"
+                        >
+                          <span className="truncate text-[11px] text-gray-700">{book.course}</span>
+                          <span className="shrink-0 text-[10px] font-medium text-emerald-600">
+                            ¥{book.commonPrice}
+                          </span>
+                        </Link>
                       ))}
                     </div>
                   )}

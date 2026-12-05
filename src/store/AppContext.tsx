@@ -4,6 +4,7 @@ import BroadcastNotice from '../components/BroadcastNotice';
 import type {
   Channel,
   Conversation,
+  Favorite,
   Message,
   MoodPost,
   Product,
@@ -23,6 +24,7 @@ interface AppData {
   moodPosts: MoodPost[];
   sceneryPosts: SceneryPost[];
   violationRecords: ViolationRecord[];
+  favorites: Favorite[];
 }
 
 export interface AppContextValue extends AppData {
@@ -45,6 +47,7 @@ function readSnapshot(): AppData {
     moodPosts: db.getCollection<MoodPost>('moodPosts'),
     sceneryPosts: db.getCollection<SceneryPost>('sceneryPosts'),
     violationRecords: db.getCollection<ViolationRecord>('violationRecords'),
+    favorites: db.getCollection<Favorite>('favorites'),
   };
 }
 

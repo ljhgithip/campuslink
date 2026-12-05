@@ -22,7 +22,7 @@ export default function BackToTop() {
       aria-label="回到顶部"
       title="回到顶部"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      className="fixed bottom-20 right-4 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-gray-500 shadow-lg ring-1 ring-gray-100 backdrop-blur md:right-[calc(50%-14rem)]"
+      className="fixed bottom-20 left-4 z-40 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-gray-500 shadow-lg ring-1 ring-gray-100 backdrop-blur md:left-[calc(50%-14rem)]"
     >
       <ArrowUp size={18} />
     </button>

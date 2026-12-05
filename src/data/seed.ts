@@ -10,6 +10,7 @@ import type {
   Review,
   Friend,
   FriendRequest,
+  Favorite,
 } from '../types';
 import { BUILDINGS } from '../lib/constants';
 
@@ -751,6 +752,14 @@ export const seedReviews: Review[] = [
     comment: '瑜伽垫有点折痕，但整体很新，沟通也顺畅。',
     createdAt: now - 10 * DAY,
   },
+];
+
+// ===== 收藏（与商品种子一一对应，不编造数量）=====
+export const seedFavorites: Favorite[] = [
+  { id: 'fav1', userId: 'u1', productId: 'p2', ts: now - 3 * HOUR },
+  { id: 'fav2', userId: 'u1', productId: 'p3', ts: now - DAY },
+  { id: 'fav3', userId: 'u1', productId: 'p9', ts: now - 2 * DAY },
+  { id: 'fav4', userId: 'u3', productId: 'p13', ts: now - 6 * HOUR },
 ];
 
 // ===== 好友关系（双向存储，u1-u2、u2-u3）=====

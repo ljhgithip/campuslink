@@ -1,4 +1,5 @@
-export const BUILDINGS = ['1号楼','2号楼','3号楼','4号楼','5号楼','6号楼','图书馆','食堂','体育馆','实验楼'];
+export const PICKUP_SPOTS = ['图书馆', '食堂门口', '宿舍楼下'];
+export const BUILDINGS = ['1号楼','2号楼','3号楼','4号楼','5号楼','6号楼','图书馆','食堂','体育馆','实验楼','食堂门口','宿舍楼下'];
 export const CREDIT_MIN = 0;
 export const CREDIT_MAX = 150;
 export const MOODS = ['开心','emo','焦虑','迷茫','期待','平静'];

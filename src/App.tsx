@@ -8,9 +8,11 @@ import Publish from './pages/Publish';
 import ChatList from './pages/ChatList';
 import ChatRoom from './pages/ChatRoom';
 import Profile from './pages/Profile';
+import MyLists from './pages/MyLists';
 import Services from './pages/Services';
 import ServiceList from './pages/ServiceList';
 import BuddyBoard from './pages/BuddyBoard';
+import TextbookHelper from './pages/TextbookHelper';
 import MoodSquare from './pages/MoodSquare';
 import ScenerySquare from './pages/ScenerySquare';
 import AgentChat from './components/AgentChat';
@@ -25,6 +27,8 @@ export const ROUTES = [
   '/chat/:id',
   '/agent',
   '/profile',
+  '/profile/lists/:type',
+  '/textbooks',
   '/services',
   '/services/:id',
   '/mood',
@@ -51,9 +55,11 @@ export default function App() {
         <Route path="chat/:id" element={<ChatRoom />} />
         <Route path="agent" element={<AgentChat />} />
         <Route path="profile" element={<Profile />} />
+        <Route path="profile/lists/:type" element={<MyLists />} />
         <Route path="services" element={<Services />} />
         <Route path="services/:id" element={<ServiceList />} />
         <Route path="buddies" element={<BuddyBoard />} />
+        <Route path="textbooks" element={<TextbookHelper />} />
         <Route path="mood" element={<MoodSquare />} />
         <Route path="scenery" element={<ScenerySquare />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -52,6 +52,10 @@ export interface WantPost {
   id: string; authorId: string; title: string; budget: number;
   desc: string; deadline: string; createdAt: number;
 }
+// ===== 收藏 =====
+export interface Favorite {
+  id: string; userId: string; productId: string; ts: number;
+}
 // ===== 好友 =====
 export interface Friend {
   id: string; userId: string; friendId: string; ts: number;
