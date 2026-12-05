@@ -1,6 +1,7 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { AgentEmotion } from '../types';
+import { AGENT_AVATARS } from '../lib/agentAvatar';
 
 export type AgentActionKind =
   | 'tilt'
@@ -43,6 +44,32 @@ const EYE_CONFIG: Record<AgentEmotion, { count: number; curve: number; spread: n
 
 const genTiltDirection = () => (Math.random() < 0.5 ? -1 : 1);
 
+// WebGL 不可用时降级提示每标签页最多输出一次，避免反复刷屏
+let webglWarningShown = false;
+const WEBGL_WARN_KEY = 'campuslink_webgl_warned';
+
+function warnWebglFallback() {
+  if (webglWarningShown) return;
+  webglWarningShown = true;
+  try {
+    if (sessionStorage.getItem(WEBGL_WARN_KEY)) return;
+    sessionStorage.setItem(WEBGL_WARN_KEY, '1');
+  } catch {
+    // 私密模式下存储不可用时，仅依赖模块级标记
+  }
+  console.warn('[Agent3D] WebGL 不可用，已降级为静态头像');
+}
+
+function detectWebGL(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    return Boolean(gl);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * 程序化拼装的 3D「小缘」。
  * 全部几何体与材质由代码生成：不加载模型文件、不请求贴图，断网照常渲染。
@@ -59,6 +86,8 @@ const Agent3D = forwardRef<Agent3DHandle, Agent3DProps>(function Agent3D(
   const onTapRef = useRef(onTap);
   const lightTapRef = useRef(lightTap);
   const interactiveRef = useRef(interactive);
+  // WebGL 不可用时改为静态 SVG 头像，保证不拖垮整页
+  const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
     onTapRef.current = onTap;
@@ -91,7 +120,25 @@ const Agent3D = forwardRef<Agent3DHandle, Agent3DProps>(function Agent3D(
     const container = containerRef.current;
     if (!container) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    // 1) 先检测 WebGL 能力；2) 再兜住 WebGLRenderer 构造异常
+    if (!detectWebGL()) {
+      warnWebglFallback();
+      setFallback(true);
+      return;
+    }
+
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      if (!renderer.getContext()) {
+        throw new Error('WebGL context unavailable');
+      }
+    } catch {
+      warnWebglFallback();
+      setFallback(true);
+      return;
+    }
+
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(size, size, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -832,12 +879,38 @@ const Agent3D = forwardRef<Agent3DHandle, Agent3DProps>(function Agent3D(
     };
   }, [size]);
 
+  if (fallback) {
+    return (
+      <div
+        className={className}
+        style={{ width: size, height: size }}
+        aria-label="小缘静态头像"
+        data-agent-fallback="1"
+      >
+        <button
+          type="button"
+          onClick={() => onTapRef.current?.(1)}
+          className="block h-full w-full"
+          aria-label="点击和小缘互动"
+        >
+          <img
+            src={AGENT_AVATARS[emotion]}
+            alt="小缘"
+            draggable={false}
+            className="h-full w-full select-none object-contain"
+          />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={containerRef}
       className={className}
       style={{ width: size, height: size }}
       aria-label="3D 小缘"
+      data-agent-fallback="0"
     />
   );
 });
