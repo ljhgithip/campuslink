@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Home, MessageCircle, Plus, Store, User } from 'lucide-react';
 import { useApp } from '../store/AppContext';
+import * as db from '../data/db';
 import GlobalSearch from './GlobalSearch';
 import BackToTop from './BackToTop';
+import AgentBuddy from './AgentBuddy';
+import Onboarding from './Onboarding';
 
 const NAV_ITEMS = [
   { to: '/', label: '首页', icon: Home, end: true, primary: false },
@@ -42,17 +45,39 @@ function GlobalLoadingBar() {
 }
 
 export default function Layout() {
-  const { currentUser } = useApp();
+  const { currentUser, storageIssue } = useApp();
   const location = useLocation();
   const isBanned = Boolean(
     currentUser?.bannedUntil && currentUser.bannedUntil > Date.now(),
   );
+
+  const handleResetDemo = () => {
+    if (!window.confirm('重置会清空本地演示数据并恢复种子数据，确定继续吗？')) return;
+    db.resetDemo();
+  };
 
   return (
     <div className="min-h-screen bg-slate-200/70">
       <GlobalLoadingBar />
 
       <div className="relative mx-auto flex min-h-screen w-full max-w-md flex-col bg-gray-50 shadow-xl ring-1 ring-black/5">
+        {storageIssue === 'unavailable' && (
+          <div className="bg-amber-500 px-4 py-2 text-center text-[11px] leading-4 text-white">
+            ⚠️ 当前浏览器模式限制本地存储，请切换普通模式
+          </div>
+        )}
+        {storageIssue === 'quota' && (
+          <div className="flex items-center justify-between gap-2 bg-amber-50 px-4 py-2 text-[11px] leading-4 text-amber-700 ring-1 ring-amber-100">
+            <span>本地存储空间已满，新的修改可能无法保存</span>
+            <button
+              type="button"
+              onClick={handleResetDemo}
+              className="shrink-0 rounded-full bg-amber-500 px-2.5 py-1 text-[10px] font-medium text-white"
+            >
+              重置演示数据
+            </button>
+          </div>
+        )}
         {isBanned && (
           <div className="bg-red-500 px-4 py-2 text-center text-sm font-medium text-white">
             账号禁言中
@@ -78,6 +103,8 @@ export default function Layout() {
         </main>
 
         <BackToTop />
+        <AgentBuddy />
+        <Onboarding />
 
         <nav className="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-gray-100 bg-white">
           <div className="flex w-full items-end justify-around px-2 pb-2 pt-2">

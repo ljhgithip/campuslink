@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EmptyState, ErrorState, SkeletonList } from '../components/ListStates';
+import FriendsPanel from '../components/FriendsPanel';
 import { useListStatus } from '../hooks/useListStatus';
 import { useApp } from '../store/AppContext';
+import { AGENT_AVATARS } from '../lib/agentAvatar';
 
 const formatTime = (timestamp: number) => {
   const date = new Date(timestamp);
@@ -16,6 +19,7 @@ export default function ChatList() {
   const { conversations, channels, messages, users, currentUser } = useApp();
   const currentUserId = currentUser?.id ?? 'u1';
   const { status, retry } = useListStatus();
+  const [tab, setTab] = useState<'messages' | 'friends'>('messages');
 
   const sortedConversations = [...conversations].sort(
     (a, b) => b.updatedAt - a.updatedAt,
@@ -24,6 +28,47 @@ export default function ChatList() {
   return (
     <div className="space-y-5">
       <h1 className="text-xl font-bold text-gray-800">消息</h1>
+
+      <div className="flex rounded-full bg-gray-100 p-1">
+        {([
+          ['messages', '消息'],
+          ['friends', '好友'],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            className={`flex-1 rounded-full py-1.5 text-xs font-medium transition ${
+              tab === key ? 'bg-white text-gray-800 shadow-sm' : 'text-gray-500'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'messages' && (
+        <>
+      <Link
+        to="/agent"
+        className="flex items-center gap-3 rounded-2xl bg-gradient-to-r from-orange-50 via-amber-50 to-white px-4 py-3 shadow-sm ring-1 ring-orange-100 transition hover:shadow-md"
+      >
+        <img src={AGENT_AVATARS.idle} alt="AI 小缘" className="h-12 w-12" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm font-semibold text-gray-800">AI 小缘</span>
+            <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[9px] font-medium text-orange-600">
+              本地助手
+            </span>
+          </div>
+          <p className="mt-0.5 truncate text-[11px] text-gray-500">
+            估价 · 找闲置 · 校园热点，离线也能聊
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full bg-orange-500 px-2.5 py-1 text-[10px] font-medium text-white">
+          进入
+        </span>
+      </Link>
 
       {status === 'loading' ? (
         <SkeletonList count={4} />
@@ -133,6 +178,10 @@ export default function ChatList() {
       </section>
         </>
       )}
+        </>
+      )}
+
+      {tab === 'friends' && <FriendsPanel />}
     </div>
   );
 }

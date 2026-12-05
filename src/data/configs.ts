@@ -366,3 +366,65 @@ export const wants: GenericListConfig = {
   seedData: seedWants.map((want) => ({ ...want })),
 };
 
+// 搭子组队实体页：独立集合 buddies，学习/运动/饭搭子三类
+export const buddies: GenericListConfig = {
+  title: '搭子组队',
+  icon: '🤝',
+  storageKey: 'buddies',
+  fields: [
+    { key: 'title', label: '标题', type: 'text' },
+    {
+      key: 'type',
+      label: '类型',
+      type: 'select',
+      options: ['学习搭子', '运动搭子', '饭搭子'],
+    },
+    { key: 'timePlace', label: '时间地点', type: 'text' },
+    { key: 'desc', label: '描述', type: 'textarea' },
+  ],
+  seedData: [
+    {
+      id: 'bd1',
+      title: '图书馆期末复习搭子',
+      type: '学习搭子',
+      timePlace: '本周六 9:00 · 图书馆三楼',
+      desc: '一起准备期末复习，互相监督不摸鱼，中午可以一起去食堂。',
+    },
+    {
+      id: 'bd2',
+      title: '操场夜跑搭子',
+      type: '运动搭子',
+      timePlace: '每晚 8:30 · 东操场入口',
+      desc: '五公里轻松跑，配速六分左右，新手也欢迎，跑完一起拉伸。',
+    },
+    {
+      id: 'bd3',
+      title: '羽毛球双打搭子',
+      type: '运动搭子',
+      timePlace: '周三 19:00 · 体育馆二楼',
+      desc: '已有两人，想凑一场双打，球拍可以借，水平不限。',
+    },
+    {
+      id: 'bd4',
+      title: '一食堂探店饭搭子',
+      type: '饭搭子',
+      timePlace: '周五 12:00 · 一食堂门口',
+      desc: '想试试新开的窗口，人多可以多点几个菜一起分。',
+    },
+    {
+      id: 'bd5',
+      title: '英语四级晨读搭子',
+      type: '学习搭子',
+      timePlace: '工作日 7:20 · 教学楼小花园',
+      desc: '每天半小时背单词练听力，坚持到考试，互相打卡。',
+    },
+    {
+      id: 'bd6',
+      title: '周末骑行搭子',
+      type: '运动搭子',
+      timePlace: '周日 15:00 · 北门集合',
+      desc: '环湖骑行约 20 公里，休闲速度，有车没车都可以聊。',
+    },
+  ],
+};
+

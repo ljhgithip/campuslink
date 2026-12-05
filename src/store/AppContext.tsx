@@ -30,6 +30,7 @@ export interface AppContextValue extends AppData {
   currentUserId: string;
   isBanned: boolean;
   supportsBroadcast: boolean;
+  storageIssue: db.StorageIssue;
 }
 
 // 每次事件都全量读取所有集合，不做增量合并
@@ -57,9 +58,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
   const [currentUserId] = useState(() => db.getCurrentUserId());
   const [supportsBroadcast] = useState(() => db.canBroadcast());
+  const [storageIssue, setStorageIssue] = useState(() => db.getStorageIssue());
 
   // 订阅跨标签页变更：db 内部已全量重读 localStorage，这里只做全量快照映射
-  useEffect(() => db.subscribe(() => setData(readSnapshot())), []);
+  useEffect(
+    () =>
+      db.subscribe(() => {
+        setData(readSnapshot());
+        setStorageIssue(db.getStorageIssue());
+      }),
+    [],
+  );
 
   const currentUser = useMemo(
     () => data.users.find((user) => user.id === currentUserId) ?? data.users[0] ?? null,
@@ -71,8 +80,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<AppContextValue>(
-    () => ({ ...data, currentUser, currentUserId, isBanned, supportsBroadcast }),
-    [data, currentUser, currentUserId, isBanned, supportsBroadcast],
+    () => ({
+      ...data,
+      currentUser,
+      currentUserId,
+      isBanned,
+      supportsBroadcast,
+      storageIssue,
+    }),
+    [data, currentUser, currentUserId, isBanned, supportsBroadcast, storageIssue],
   );
 
   return (

@@ -10,8 +10,10 @@ import ChatRoom from './pages/ChatRoom';
 import Profile from './pages/Profile';
 import Services from './pages/Services';
 import ServiceList from './pages/ServiceList';
+import BuddyBoard from './pages/BuddyBoard';
 import MoodSquare from './pages/MoodSquare';
 import ScenerySquare from './pages/ScenerySquare';
+import AgentChat from './components/AgentChat';
 import { runSelfCheck } from './lib/selfCheck';
 
 export const ROUTES = [
@@ -21,6 +23,7 @@ export const ROUTES = [
   '/publish',
   '/chat',
   '/chat/:id',
+  '/agent',
   '/profile',
   '/services',
   '/services/:id',
@@ -46,9 +49,11 @@ export default function App() {
         <Route path="publish" element={<Publish />} />
         <Route path="chat" element={<ChatList />} />
         <Route path="chat/:id" element={<ChatRoom />} />
+        <Route path="agent" element={<AgentChat />} />
         <Route path="profile" element={<Profile />} />
         <Route path="services" element={<Services />} />
         <Route path="services/:id" element={<ServiceList />} />
+        <Route path="buddies" element={<BuddyBoard />} />
         <Route path="mood" element={<MoodSquare />} />
         <Route path="scenery" element={<ScenerySquare />} />
         <Route path="*" element={<Navigate to="/" replace />} />

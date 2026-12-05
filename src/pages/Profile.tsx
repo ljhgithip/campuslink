@@ -6,6 +6,8 @@ import { useSubmitGuard } from '../hooks/useSubmitGuard';
 import { useApp } from '../store/AppContext';
 import { BUILDINGS, CREDIT_MAX, CREDIT_MIN } from '../lib/constants';
 import { CRISIS_HELP_MESSAGE, moderateText, recordViolation } from '../lib/ai';
+import GreenAccount from '../components/GreenAccount';
+import TrustGraph from '../components/TrustGraph';
 import type {
   Conversation,
   Message,
@@ -376,6 +378,10 @@ export default function Profile() {
         </div>
       </div>
 
+      <GreenAccount deals={deals} />
+
+      <TrustGraph />
+
       <section>
         <h2 className="mb-2 text-sm font-semibold text-gray-700">我的发布</h2>
         {myPublished.length === 0 ? (
@@ -473,6 +479,22 @@ export default function Profile() {
             })}
           </div>
         )}
+      </section>
+
+      <section>
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event('campuslink:onboarding'))}
+          className="flex w-full items-center justify-between rounded-2xl bg-white px-4 py-3 text-left shadow-sm ring-1 ring-gray-100 transition hover:bg-gray-50"
+        >
+          <span>
+            <span className="block text-sm font-medium text-gray-700">重新查看新手引导</span>
+            <span className="mt-0.5 block text-[10px] text-gray-400">
+              回顾 AI 小缘、绿色账户和情感树洞
+            </span>
+          </span>
+          <span className="text-gray-300">→</span>
+        </button>
       </section>
 
       <section>

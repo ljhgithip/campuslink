@@ -52,9 +52,25 @@ export interface WantPost {
   id: string; authorId: string; title: string; budget: number;
   desc: string; deadline: string; createdAt: number;
 }
+// ===== 好友 =====
+export interface Friend {
+  id: string; userId: string; friendId: string; ts: number;
+}
+export interface FriendRequest {
+  id: string; fromId: string; toId: string;
+  status: 'pending' | 'accepted' | 'rejected'; ts: number;
+}
 // ===== 搜索历史 =====
 export interface SearchHistoryItem {
   id: string; keyword: string; createdAt: number;
+}
+// ===== 本地智能体会话 =====
+export type AgentChatRole = 'user' | 'agent';
+export type AgentEmotion = 'idle' | 'thinking' | 'happy' | 'caring' | 'soothing';
+export interface AgentChat {
+  id: string; userId: string; role: AgentChatRole;
+  text: string; thinking?: string; ts: number;
+  emotion?: AgentEmotion; care?: boolean;
 }
 // ===== AI 内容审核 =====
 export type ViolationLevel = 'none' | 'warn' | 'delete' | 'ban';

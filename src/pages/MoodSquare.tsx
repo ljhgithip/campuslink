@@ -5,6 +5,8 @@ import * as db from '../data/db';
 import { useApp } from '../store/AppContext';
 import { MOODS } from '../lib/constants';
 import { CRISIS_HELP_MESSAGE, moderateText, recordViolation } from '../lib/ai';
+import { analyzeMood, CRISIS_ADVICE, MOOD_COLORS } from '../lib/moodAnalyzer';
+import MoodCurve from '../components/MoodCurve';
 import { EmptyState, ErrorState, SkeletonList } from '../components/ListStates';
 import { useListStatus } from '../hooks/useListStatus';
 import { useSubmitGuard } from '../hooks/useSubmitGuard';
@@ -39,6 +41,7 @@ export default function MoodSquare() {
   const [anonymous, setAnonymous] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [showCrisisNotice, setShowCrisisNotice] = useState(false);
 
   const myId = currentUser?.id ?? db.getCurrentUserId();
   const { status, retry } = useListStatus();
@@ -102,6 +105,8 @@ export default function MoodSquare() {
       recordViolation(myId, text, moderation);
     }
 
+    const analysis = analyzeMood(text);
+
     const post: MoodPost = {
       id: genId('mp'),
       authorId: myId,
@@ -116,6 +121,7 @@ export default function MoodSquare() {
       ...db.getCollection<MoodPost>('moodPosts'),
     ]);
     db.loadAll();
+    setShowCrisisNotice(analysis.crisis);
     setContent('');
     setAnonymous(false);
     setPostMood('开心');
@@ -173,6 +179,27 @@ export default function MoodSquare() {
         这里是同学互助交流空间，非心理诊疗工具；如有心理困扰请寻求学校心理咨询中心帮助
       </div>
 
+      {showCrisisNotice && (
+        <div className="rounded-2xl border border-rose-100 bg-rose-50 p-3.5 text-[11px] leading-5 text-rose-600">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold">你愿意说出来，已经很勇敢了</p>
+              <p className="mt-1">{CRISIS_ADVICE}</p>
+              <p className="mt-1 text-[10px] text-rose-400">
+                本地情绪识别，仅作自我记录参考，非心理诊疗工具
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowCrisisNotice(false)}
+              className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[10px] text-rose-500 ring-1 ring-rose-100"
+            >
+              关闭
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-xl font-bold text-gray-800">情感树洞</h1>
         <Link
@@ -183,6 +210,8 @@ export default function MoodSquare() {
           进入树洞聊天室
         </Link>
       </div>
+
+      <MoodCurve posts={moodPosts} userId={myId} />
 
       <div className="flex flex-wrap gap-2">
         {['全部', ...MOODS].map((mood) => (
@@ -263,6 +292,7 @@ export default function MoodSquare() {
           {list.map((post) => {
             const visibleReplies = post.replies.filter((reply) => !reply.deleted);
             const isOpen = expanded.has(post.id);
+            const analysis = analyzeMood(post.content);
             return (
               <div
                 key={post.id}
@@ -288,6 +318,15 @@ export default function MoodSquare() {
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-gray-700">
                   {post.content}
                 </p>
+
+                <div className="mt-2 flex items-center gap-1.5">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[9px] ${MOOD_COLORS[analysis.emotion].bg} ${MOOD_COLORS[analysis.emotion].text}`}
+                  >
+                    {analysis.emotion} · 强度 {analysis.strength}
+                  </span>
+                  <span className="text-[9px] text-gray-400">本地情绪识别</span>
+                </div>
 
                 <button
                   type="button"

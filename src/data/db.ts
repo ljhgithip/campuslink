@@ -20,6 +20,9 @@ import {
   seedMoodPosts,
   seedSceneryPosts,
   seedWants,
+  seedReviews,
+  seedFriends,
+  seedFriendRequests,
 } from './seed';
 
 export type CollectionKey =
@@ -39,7 +42,11 @@ export type CollectionKey =
   | 'buddy'
   | 'qa'
   | 'wants'
-  | 'searchHistory';
+  | 'searchHistory'
+  | 'agentChats'
+  | 'friends'
+  | 'friendRequests'
+  | 'buddies';
 
 const COLLECTION_KEYS: CollectionKey[] = [
   'users',
@@ -59,6 +66,10 @@ const COLLECTION_KEYS: CollectionKey[] = [
   'qa',
   'wants',
   'searchHistory',
+  'agentChats',
+  'friends',
+  'friendRequests',
+  'buddies',
 ];
 
 const STORAGE_PREFIX = 'campuslink_';
@@ -72,7 +83,7 @@ const SEED_DATA: Record<CollectionKey, unknown[]> = {
   messages: seedMessages,
   conversations: seedConversations,
   channels: seedChannels,
-  reviews: [],
+  reviews: seedReviews,
   moodPosts: seedMoodPosts,
   sceneryPosts: seedSceneryPosts,
   violationRecords: [],
@@ -84,6 +95,10 @@ const SEED_DATA: Record<CollectionKey, unknown[]> = {
   qa: [],
   wants: seedWants,
   searchHistory: [],
+  agentChats: [],
+  friends: seedFriends,
+  friendRequests: seedFriendRequests,
+  buddies: [],
 };
 
 const cache: Partial<Record<CollectionKey, unknown[]>> = {};
@@ -92,8 +107,20 @@ const subscribers = new Set<() => void>();
 let initialized = false;
 let storageAvailable = false;
 let storageWarningShown = false;
+// 'unavailable'：隐私模式等导致 localStorage 不可用；'quota'：写入超出配额
+export type StorageIssue = 'unavailable' | 'quota' | null;
+let storageIssue: StorageIssue = null;
 let isWriting = false;
 let channel: BroadcastChannel | null = null;
+
+export function getStorageIssue(): StorageIssue {
+  return storageIssue;
+}
+
+function setStorageIssue(issue: StorageIssue): void {
+  storageIssue = issue;
+  notifySubscribers();
+}
 
 const storageKey = (key: CollectionKey) => `${STORAGE_PREFIX}${key}`;
 
@@ -103,13 +130,14 @@ function isQuotaExceededError(error: unknown): boolean {
 }
 
 function warnQuotaExceeded(): void {
-  window.alert('浏览器本地存储空间已满，请点击重置演示数据');
+  // 不再弹窗打断操作：由顶部提示条展示，并提供「重置演示数据」入口
+  setStorageIssue('quota');
 }
 
 function warnStorageUnavailable(): void {
   if (storageWarningShown) return;
   storageWarningShown = true;
-  window.alert('当前浏览器模式限制本地存储，请切换普通模式');
+  setStorageIssue('unavailable');
 }
 
 function detectStorageAvailable(): boolean {
@@ -123,14 +151,28 @@ function detectStorageAvailable(): boolean {
   }
 }
 
+function seedCopy<T>(key: CollectionKey): T[] {
+  const seed = SEED_DATA[key];
+  return Array.isArray(seed) ? ([...seed] as T[]) : [];
+}
+
 function readCollection<T>(key: CollectionKey): T[] {
-  const raw = localStorage.getItem(storageKey(key));
-  if (raw === null) return [...(SEED_DATA[key] ?? [])] as T[];
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(storageKey(key));
+  } catch {
+    // 隐私模式下 getItem 也可能抛错，直接回退种子
+    return seedCopy<T>(key);
+  }
+  if (raw === null) return seedCopy<T>(key);
   try {
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as T[]) : [];
+    if (!Array.isArray(parsed)) return seedCopy<T>(key);
+    // 过滤损坏的空元素，避免列表渲染读到 null / undefined 时崩溃
+    const cleaned = parsed.filter((item) => item !== null && item !== undefined);
+    return (cleaned.length === parsed.length ? parsed : cleaned) as T[];
   } catch {
-    return [...(SEED_DATA[key] ?? [])] as T[];
+    return seedCopy<T>(key);
   }
 }
 
@@ -216,7 +258,12 @@ function ensureInitialized(): void {
 
 export function getCollection<T>(key: CollectionKey): T[] {
   ensureInitialized();
-  return (cache[key] ?? []) as T[];
+  const cached = cache[key];
+  if (Array.isArray(cached) && cached.length > 0) return cached as T[];
+  // 缓存为空（存储不可用、未初始化或数据损坏）时回读，仍取不到则回退种子数据
+  const fallback = readCollection<T>(key);
+  cache[key] = fallback as unknown[];
+  return fallback;
 }
 
 export function saveCollection<T>(key: CollectionKey, list: T[]): void {
@@ -239,6 +286,12 @@ export function saveCollection<T>(key: CollectionKey, list: T[]): void {
 
   // 本标签页直接更新内存，不依赖广播通知自己
   cache[key] = list;
+
+  // 写入成功说明配额已恢复，撤掉配额提示
+  if (storageIssue === 'quota') {
+    storageIssue = null;
+    notifySubscribers();
+  }
 
   // 写入完成后广播其他标签页，广播期间置位，收到广播的回调据此跳过刷新
   isWriting = true;
@@ -285,6 +338,7 @@ export function resetDemo(): void {
     throw error;
   }
 
+  storageIssue = null;
   notifySubscribers();
 
   isWriting = true;

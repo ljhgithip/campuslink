@@ -7,6 +7,9 @@ import type {
   MoodPost,
   SceneryPost,
   WantPost,
+  Review,
+  Friend,
+  FriendRequest,
 } from '../types';
 import { BUILDINGS } from '../lib/constants';
 
@@ -236,6 +239,67 @@ export const seedProducts: Product[] = [
     wantedCount: 2,
     createdAt: now - 3 * HOUR,
   },
+  // 已成交商品（保留在库中，用于展示「已售出」置灰水印与成交记录）
+  {
+    id: 'p14',
+    title: '小米手环 7 NFC 版',
+    desc: '戴了半年，功能一切正常，表带换过一条新的。已出给同楼同学，留个交易记录。',
+    category: '电子',
+    price: 110,
+    originalPrice: 349,
+    condition: 9,
+    pickupSpot: BUILDINGS[5],
+    images: [],
+    sellerId: 'u1',
+    status: 'sold',
+    wantedCount: 5,
+    createdAt: now - 7 * DAY,
+  },
+  {
+    id: 'p15',
+    title: '亚克力桌面收纳盒三件套',
+    desc: '搬宿舍前清理出来的，抽屉和笔筒都齐全，没有裂纹。已经面交完成。',
+    category: '宿舍',
+    price: 15,
+    originalPrice: 49,
+    condition: 8,
+    pickupSpot: BUILDINGS[3],
+    images: [],
+    sellerId: 'u1',
+    status: 'sold',
+    wantedCount: 2,
+    createdAt: now - 8 * DAY,
+  },
+  {
+    id: 'p16',
+    title: '四六级听力耳机（考试同款）',
+    desc: '考完六级就用不上了，收台清晰、电池仓干净，送两节新电池。已在图书馆门口交易。',
+    category: '教材',
+    price: 25,
+    originalPrice: 59,
+    condition: 8,
+    pickupSpot: BUILDINGS[6],
+    images: [],
+    sellerId: 'u2',
+    status: 'sold',
+    wantedCount: 4,
+    createdAt: now - 9 * DAY,
+  },
+  {
+    id: 'p17',
+    title: '折叠瑜伽垫 + 拉力带',
+    desc: '在宿舍练拉伸用的，垫子无破损，拉力带是中等阻力。已出，感谢同学爽快下单。',
+    category: '运动',
+    price: 30,
+    originalPrice: 89,
+    condition: 8,
+    pickupSpot: BUILDINGS[8],
+    images: [],
+    sellerId: 'u3',
+    status: 'sold',
+    wantedCount: 3,
+    createdAt: now - 10 * DAY,
+  },
 ];
 
 // ===== 求购专区 =====
@@ -358,6 +422,22 @@ export const seedConversations: Conversation[] = [
     lastMessage: '85 吧，送你一对新耳塞，明晚图书馆门口见',
     updatedAt: now - 20 * MINUTE,
   },
+  {
+    id: 'conv4',
+    type: 'private',
+    members: ['u1', 'u2'],
+    productId: 'p16',
+    lastMessage: '收到啦，耳机收音很清楚，谢谢学长',
+    updatedAt: now - 9 * DAY + 3 * HOUR,
+  },
+  {
+    id: 'conv5',
+    type: 'private',
+    members: ['u1', 'u3'],
+    productId: 'p17',
+    lastMessage: '瑜伽垫很新，谢谢同学！',
+    updatedAt: now - 10 * DAY + 4 * HOUR,
+  },
 ];
 
 export const seedMessages: Message[] = [
@@ -383,6 +463,18 @@ export const seedMessages: Message[] = [
   { id: 'm12', conversationId: 'conv3', senderId: 'u2', type: 'text', content: '在的，九成新，降噪很稳，地铁上几乎听不到报站。', isRead: true, createdAt: now - 40 * MINUTE },
   { id: 'm13', conversationId: 'conv3', senderId: 'u1', type: 'text', content: '80 可以吗？', isRead: true, createdAt: now - 30 * MINUTE },
   { id: 'm14', conversationId: 'conv3', senderId: 'u2', type: 'text', content: '85 吧，送你一对新耳塞，明晚图书馆门口见', isRead: false, createdAt: now - 20 * MINUTE },
+
+  // 与同学甲（已完成的耳机交易）：p16
+  { id: 'm15', conversationId: 'conv4', senderId: 'u2', type: 'product', content: 'p16', isRead: true, createdAt: now - 9 * DAY + 6 * HOUR },
+  { id: 'm16', conversationId: 'conv4', senderId: 'u1', type: 'text', content: '学长，耳机还在吗？考试周想借来练听力。', isRead: true, createdAt: now - 9 * DAY + 5 * HOUR },
+  { id: 'm17', conversationId: 'conv4', senderId: 'u2', type: 'text', content: '在的，25 给你，电池也一起送。', isRead: true, createdAt: now - 9 * DAY + 4 * HOUR },
+  { id: 'm18', conversationId: 'conv4', senderId: 'u2', type: 'system', content: 'trade:done:p16', isRead: true, createdAt: now - 9 * DAY + 2 * HOUR },
+
+  // 与小林（已完成的瑜伽垫交易）：p17
+  { id: 'm19', conversationId: 'conv5', senderId: 'u3', type: 'product', content: 'p17', isRead: true, createdAt: now - 10 * DAY + 7 * HOUR },
+  { id: 'm20', conversationId: 'conv5', senderId: 'u1', type: 'text', content: '垫子多厚？在宿舍练拉伸会不会打滑？', isRead: true, createdAt: now - 10 * DAY + 6 * HOUR },
+  { id: 'm21', conversationId: 'conv5', senderId: 'u3', type: 'text', content: '8mm，双面防滑，30 拿走吧，拉力带也送你。', isRead: true, createdAt: now - 10 * DAY + 5 * HOUR },
+  { id: 'm22', conversationId: 'conv5', senderId: 'u3', type: 'system', content: 'trade:done:p17', isRead: true, createdAt: now - 10 * DAY + 3 * HOUR },
 ];
 
 // ===== 心情帖 =====
@@ -480,6 +572,28 @@ export const seedMoodPosts: MoodPost[] = [
     replies: [
       { id: 'mr14', authorId: 'u2', content: '恭喜！请客名单里记得加上我。', createdAt: now - 3 * DAY + HOUR },
       { id: 'mr15', authorId: 'u1', content: '实至名归，你上个月天天泡图书馆没白费。', createdAt: now - 3 * DAY + 2 * HOUR },
+    ],
+  },
+  {
+    id: 'mp9',
+    authorId: 'u2',
+    mood: '期待',
+    content: '寒假回家的票终于抢到了，已经开始想家里的饭菜和楼下的那只橘猫了。',
+    anonymous: false,
+    createdAt: now - 4 * DAY,
+    replies: [
+      { id: 'mr16', authorId: 'u3', content: '恭喜抢到票！我还在候补，沾沾你的运气。', createdAt: now - 4 * DAY + 2 * HOUR },
+    ],
+  },
+  {
+    id: 'mp10',
+    authorId: 'u3',
+    mood: '平静',
+    content: '开始习惯一个人去图书馆了，不用等谁，也不用赶时间，反而能安安静静坐一下午。',
+    anonymous: true,
+    createdAt: now - 6 * DAY,
+    replies: [
+      { id: 'mr17', authorId: 'u1', content: '一个人自习真的很舒服，戴上耳机整个世界都安静了。', createdAt: now - 6 * DAY + 3 * HOUR },
     ],
   },
 ];
@@ -601,4 +715,53 @@ export const seedSceneryPosts: SceneryPost[] = [
     ],
     createdAt: now - 6 * DAY,
   },
+];
+
+// ===== 交易评价（与上面的已成交商品一一对应）=====
+export const seedReviews: Review[] = [
+  {
+    id: 'rv1',
+    targetId: 'u1',
+    fromId: 'u2',
+    rating: 5,
+    comment: '书保存得很好，见面也很准时，推荐！',
+    createdAt: now - 7 * DAY,
+  },
+  {
+    id: 'rv2',
+    targetId: 'u2',
+    fromId: 'u1',
+    rating: 5,
+    comment: '耳机和描述一致，学长人很好，还多送了电池。',
+    createdAt: now - 9 * DAY,
+  },
+  {
+    id: 'rv3',
+    targetId: 'u1',
+    fromId: 'u3',
+    rating: 5,
+    comment: '收纳盒很结实，价格也实惠，交易很顺利。',
+    createdAt: now - 8 * DAY,
+  },
+  {
+    id: 'rv4',
+    targetId: 'u3',
+    fromId: 'u1',
+    rating: 4,
+    comment: '瑜伽垫有点折痕，但整体很新，沟通也顺畅。',
+    createdAt: now - 10 * DAY,
+  },
+];
+
+// ===== 好友关系（双向存储，u1-u2、u2-u3）=====
+export const seedFriends: Friend[] = [
+  { id: 'f1', userId: 'u1', friendId: 'u2', ts: now - 30 * DAY },
+  { id: 'f2', userId: 'u2', friendId: 'u1', ts: now - 30 * DAY },
+  { id: 'f3', userId: 'u2', friendId: 'u3', ts: now - 24 * DAY },
+  { id: 'f4', userId: 'u3', friendId: 'u2', ts: now - 24 * DAY },
+];
+
+// ===== 待处理好友申请（u3 → u1）=====
+export const seedFriendRequests: FriendRequest[] = [
+  { id: 'fr1', fromId: 'u3', toId: 'u1', status: 'pending', ts: now - 3 * HOUR },
 ];
