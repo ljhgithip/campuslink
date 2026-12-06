@@ -12,6 +12,7 @@ import type {
   FriendRequest,
   Favorite,
 } from '../types';
+import type { SeatVenue } from './db';
 import { BUILDINGS } from '../lib/constants';
 
 const now = Date.now();
@@ -773,4 +774,96 @@ export const seedFriends: Friend[] = [
 // ===== 待处理好友申请（u3 → u1）=====
 export const seedFriendRequests: FriendRequest[] = [
   { id: 'fr1', fromId: 'u3', toId: 'u1', status: 'pending', ts: now - 3 * HOUR },
+];
+
+// ===== 校园座位场地（本地演示数据，不代表真实占用）=====
+export const seedSeatVenues: SeatVenue[] = [
+  {
+    id: 'sv1',
+    name: '一教301',
+    type: 'classroom',
+    location: '一教3楼',
+    total: 60,
+    occupied: 42,
+    openHours: '07:30-22:00',
+    tags: ['有投影', '靠窗'],
+    updatedAt: now - 3 * MINUTE,
+  },
+  {
+    id: 'sv2',
+    name: '一教205',
+    type: 'classroom',
+    location: '一教2楼',
+    total: 45,
+    occupied: 12,
+    openHours: '07:30-22:00',
+    tags: ['安静', '有插座'],
+    updatedAt: now - 5 * MINUTE,
+  },
+  {
+    id: 'sv3',
+    name: '二教102',
+    type: 'classroom',
+    location: '二教1楼',
+    total: 80,
+    occupied: 65,
+    openHours: '07:30-22:00',
+    tags: ['大教室'],
+    updatedAt: now - 4 * MINUTE,
+  },
+  {
+    id: 'sv4',
+    name: '一食堂二楼',
+    type: 'dining',
+    location: '一食堂2楼',
+    total: 120,
+    occupied: 88,
+    openHours: '06:30-20:30',
+    tags: ['有空调'],
+    updatedAt: now - 2 * MINUTE,
+  },
+  {
+    id: 'sv5',
+    name: '三食堂',
+    type: 'dining',
+    location: '三食堂1楼',
+    total: 90,
+    occupied: 35,
+    openHours: '06:30-20:30',
+    tags: ['靠近宿舍'],
+    updatedAt: now - 6 * MINUTE,
+  },
+  {
+    id: 'sv6',
+    name: '图书馆三楼自习区',
+    type: 'library',
+    location: '图书馆3楼',
+    total: 100,
+    occupied: 71,
+    openHours: '07:00-22:30',
+    tags: ['安静', '有插座'],
+    updatedAt: now - 3 * MINUTE,
+  },
+  {
+    id: 'sv7',
+    name: '图书馆五楼研讨间',
+    type: 'library',
+    location: '图书馆5楼',
+    total: 24,
+    occupied: 20,
+    openHours: '08:00-22:00',
+    tags: ['研讨', '可预约'],
+    updatedAt: now - 7 * MINUTE,
+  },
+  {
+    id: 'sv8',
+    name: '宿舍楼下共享自习室',
+    type: 'study',
+    location: '8号楼1楼',
+    total: 40,
+    occupied: 9,
+    openHours: '07:00-23:00',
+    tags: ['近', '有插座'],
+    updatedAt: now - 5 * MINUTE,
+  },
 ];

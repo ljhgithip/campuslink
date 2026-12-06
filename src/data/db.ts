@@ -24,7 +24,38 @@ import {
   seedFriends,
   seedFriendRequests,
   seedFavorites,
+  seedSeatVenues,
 } from './seed';
+
+// ===== 校园座位查询（本地演示数据）=====
+export type SeatVenue = {
+  id: string;
+  name: string;
+  type: 'classroom' | 'dining' | 'library' | 'study';
+  location: string;
+  total: number;
+  occupied: number;
+  openHours: string;
+  tags: string[];
+  updatedAt: number;
+};
+
+export type SeatHold = {
+  id: string;
+  venueId: string;
+  seatNo: number;
+  userId: string;
+  createdAt: number;
+  expiresAt: number;
+};
+
+// 场地收藏（独立于商品收藏 favorites）
+export type FavoriteVenue = {
+  id: string;
+  userId: string;
+  venueId: string;
+  createdAt: number;
+};
 
 export type CollectionKey =
   | 'users'
@@ -48,7 +79,10 @@ export type CollectionKey =
   | 'friends'
   | 'friendRequests'
   | 'buddies'
-  | 'favorites';
+  | 'favorites'
+  | 'seatVenues'
+  | 'seatHolds'
+  | 'favoriteVenues';
 
 const COLLECTION_KEYS: CollectionKey[] = [
   'users',
@@ -73,6 +107,9 @@ const COLLECTION_KEYS: CollectionKey[] = [
   'friendRequests',
   'buddies',
   'favorites',
+  'seatVenues',
+  'seatHolds',
+  'favoriteVenues',
 ];
 
 const STORAGE_PREFIX = 'campuslink_';
@@ -103,6 +140,9 @@ const SEED_DATA: Record<CollectionKey, unknown[]> = {
   friendRequests: seedFriendRequests,
   buddies: [],
   favorites: seedFavorites,
+  seatVenues: seedSeatVenues,
+  seatHolds: [],
+  favoriteVenues: [],
 };
 
 const cache: Partial<Record<CollectionKey, unknown[]>> = {};
@@ -208,17 +248,19 @@ function handleExternalChange(): void {
 }
 
 function setupBroadcast(): void {
-  if (canBroadcast()) {
-    channel = new BroadcastChannel(BROADCAST_CHANNEL);
-    channel.onmessage = handleExternalChange;
-    return;
-  }
-  // 不支持 BroadcastChannel 时退化为 storage 事件（同样不会在本标签页触发）
+  // storage 事件在数据真正同步到本标签页后才触发（事件触发时 localStorage 已是新值），
+  // 是跨标签同步的可靠来源。始终监听它，避免 BroadcastChannel 先于 localStorage 同步到达时
+  // 读到旧数据、且不再回补，导致“慢一拍”或丢更新。
   window.addEventListener('storage', (event) => {
     if (event.key && event.key.startsWith(STORAGE_PREFIX)) {
       handleExternalChange();
     }
   });
+  // BroadcastChannel 作为低延迟补充，同样不会在本标签页触发
+  if (canBroadcast()) {
+    channel = new BroadcastChannel(BROADCAST_CHANNEL);
+    channel.onmessage = handleExternalChange;
+  }
 }
 
 function seedStorage(): void {
@@ -351,6 +393,26 @@ export function resetDemo(): void {
   } finally {
     isWriting = false;
   }
+}
+
+// 一次性迁移：早期座位种子把两个图书馆场地标记为 study，
+// 这里在启动时修正为 library；已修正时不做任何写入。
+export function migrateSeatVenueTypes(): void {
+  const libraryIds = new Set(['sv6', 'sv7']);
+  const venues = getCollection<SeatVenue>('seatVenues');
+  const needsFix = venues.some(
+    (venue) => libraryIds.has(venue.id) && venue.type === 'study',
+  );
+  if (!needsFix) return;
+
+  saveCollection<SeatVenue>(
+    'seatVenues',
+    venues.map((venue) =>
+      libraryIds.has(venue.id) && venue.type === 'study'
+        ? { ...venue, type: 'library' as const }
+        : venue,
+    ),
+  );
 }
 
 // ===== 当前会话身份（只存 sessionStorage）=====

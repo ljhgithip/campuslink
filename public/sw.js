@@ -2,7 +2,7 @@
  * 版本变化时修改 CACHE_NAME 即可清理旧缓存。
  * 不缓存跨域、非 GET、带密钥参数的请求。
  */
-const CACHE_NAME = 'campuslink-v1';
+const CACHE_NAME = 'campuslink-v2';
 const APP_SHELL = ['/', '/index.html'];
 const SECRET_KEYS = ['token', 'key', 'api_key', 'apikey', 'secret', 'signature', 'auth'];
 

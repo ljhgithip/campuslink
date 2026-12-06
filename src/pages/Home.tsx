@@ -22,7 +22,7 @@ import { POLICY_CARDS } from '../lib/policyCards';
 interface ServiceItem {
   id: string;
   label: string;
-  icon: LucideIcon;
+  icon: LucideIcon | string;
   to: string;
   color: string;
   badge?: string;
@@ -38,11 +38,12 @@ const SERVICES: ServiceItem[] = [
   { id: 'help', label: '求助问答', icon: HelpCircle, to: '/services/qa', color: 'bg-orange-50 text-orange-600' },
   { id: 'mood', label: '情感树洞', icon: Moon, to: '/mood', color: 'bg-blue-50 text-blue-500', badge: '推荐' },
   { id: 'scenery', label: '风景广场', icon: ImageIcon, to: '/scenery', color: 'bg-teal-50 text-teal-600' },
+  { id: 'seats', label: '座位查询', icon: '🪑', to: '/seats', color: 'bg-emerald-50 text-emerald-600', badge: '新' },
 ];
 
 const SERVICE_GROUPS = [
   { title: '交易服务', ids: ['market', 'publish'] },
-  { title: '校园服务', ids: ['lost-found', 'errand', 'print', 'partner', 'help'] },
+  { title: '校园服务', ids: ['lost-found', 'errand', 'print', 'partner', 'help', 'seats'] },
   { title: '社区服务', ids: ['mood', 'scenery'] },
 ];
 
@@ -165,7 +166,11 @@ export default function Home() {
                         </span>
                       )}
                       <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${service.color}`}>
-                        <Icon size={20} />
+                        {typeof service.icon === 'string' ? (
+                          <span className="text-xl leading-none">{service.icon}</span>
+                        ) : (
+                          <Icon size={20} />
+                        )}
                       </span>
                       <span className="text-[11px] text-gray-600">{service.label}</span>
                     </Link>

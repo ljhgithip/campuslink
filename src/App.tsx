@@ -15,6 +15,7 @@ import BuddyBoard from './pages/BuddyBoard';
 import TextbookHelper from './pages/TextbookHelper';
 import MoodSquare from './pages/MoodSquare';
 import ScenerySquare from './pages/ScenerySquare';
+import SeatFinder from './pages/SeatFinder';
 import AgentChat from './components/AgentChat';
 import { runSelfCheck } from './lib/selfCheck';
 
@@ -33,6 +34,7 @@ export const ROUTES = [
   '/services/:id',
   '/mood',
   '/scenery',
+  '/seats',
 ];
 
 export default function App() {
@@ -62,6 +64,7 @@ export default function App() {
         <Route path="textbooks" element={<TextbookHelper />} />
         <Route path="mood" element={<MoodSquare />} />
         <Route path="scenery" element={<ScenerySquare />} />
+        <Route path="seats" element={<SeatFinder />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
