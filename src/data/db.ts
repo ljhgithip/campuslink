@@ -82,7 +82,22 @@ export type CollectionKey =
   | 'favorites'
   | 'seatVenues'
   | 'seatHolds'
-  | 'favoriteVenues';
+  | 'favoriteVenues'
+  | 'classNotes'
+  | 'wordBook'
+  | 'wordProgress'
+  | 'references'
+  | 'experiences'
+  | 'dishes'
+  | 'dishReviews'
+  | 'dietLogs'
+  | 'fitnessPlans'
+  | 'weightLogs'
+  | 'checkinTypes'
+  | 'checkins'
+  | 'dutyTasks'
+  | 'gameScores'
+  | 'meritLog';
 
 const COLLECTION_KEYS: CollectionKey[] = [
   'users',
@@ -110,6 +125,21 @@ const COLLECTION_KEYS: CollectionKey[] = [
   'seatVenues',
   'seatHolds',
   'favoriteVenues',
+  'classNotes',
+  'wordBook',
+  'wordProgress',
+  'references',
+  'experiences',
+  'dishes',
+  'dishReviews',
+  'dietLogs',
+  'fitnessPlans',
+  'weightLogs',
+  'checkinTypes',
+  'checkins',
+  'dutyTasks',
+  'gameScores',
+  'meritLog',
 ];
 
 const STORAGE_PREFIX = 'campuslink_';
@@ -143,6 +173,21 @@ const SEED_DATA: Record<CollectionKey, unknown[]> = {
   seatVenues: seedSeatVenues,
   seatHolds: [],
   favoriteVenues: [],
+  classNotes: [],
+  wordBook: [],
+  wordProgress: [],
+  references: [],
+  experiences: [],
+  dishes: [],
+  dishReviews: [],
+  dietLogs: [],
+  fitnessPlans: [],
+  weightLogs: [],
+  checkinTypes: [],
+  checkins: [],
+  dutyTasks: [],
+  gameScores: [],
+  meritLog: [],
 };
 
 const cache: Partial<Record<CollectionKey, unknown[]>> = {};

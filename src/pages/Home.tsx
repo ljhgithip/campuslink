@@ -18,6 +18,7 @@ import ProductCard from '../components/ProductCard';
 import { useApp } from '../store/AppContext';
 import { AGENT_AVATARS } from '../lib/agentAvatar';
 import { POLICY_CARDS } from '../lib/policyCards';
+import { FEATURE_REGISTRY } from '../features/registry';
 
 interface ServiceItem {
   id: string;
@@ -26,7 +27,19 @@ interface ServiceItem {
   to: string;
   color: string;
   badge?: string;
+  desc?: string;
 }
+
+// 从 FEATURE_REGISTRY 派生 V3 功能入口，复用现有 SERVICES 项格式与三列网格渲染
+const FEATURE_SERVICES: ServiceItem[] = FEATURE_REGISTRY.map((feature) => ({
+  id: feature.id,
+  label: feature.name,
+  icon: feature.icon,
+  to: feature.path,
+  color: feature.color,
+  badge: feature.badge,
+  desc: feature.desc,
+}));
 
 const SERVICES: ServiceItem[] = [
   { id: 'market', label: '二手市场', icon: ShoppingBag, to: '/market', color: 'bg-blue-50 text-blue-600', badge: '热门' },
@@ -39,12 +52,16 @@ const SERVICES: ServiceItem[] = [
   { id: 'mood', label: '情感树洞', icon: Moon, to: '/mood', color: 'bg-blue-50 text-blue-500', badge: '推荐' },
   { id: 'scenery', label: '风景广场', icon: ImageIcon, to: '/scenery', color: 'bg-teal-50 text-teal-600' },
   { id: 'seats', label: '座位查询', icon: '🪑', to: '/seats', color: 'bg-emerald-50 text-emerald-600', badge: '新' },
+  ...FEATURE_SERVICES,
 ];
 
 const SERVICE_GROUPS = [
   { title: '交易服务', ids: ['market', 'publish'] },
   { title: '校园服务', ids: ['lost-found', 'errand', 'print', 'partner', 'help', 'seats'] },
   { title: '社区服务', ids: ['mood', 'scenery'] },
+  { title: '学习成长', ids: FEATURE_REGISTRY.filter((feature) => feature.category === '学习成长').map((feature) => feature.id) },
+  { title: '生活健康', ids: FEATURE_REGISTRY.filter((feature) => feature.category === '生活健康').map((feature) => feature.id) },
+  { title: '趣味互动', ids: FEATURE_REGISTRY.filter((feature) => feature.category === '趣味互动').map((feature) => feature.id) },
 ];
 
 export default function Home() {
@@ -165,7 +182,16 @@ export default function Home() {
                           {service.badge}
                         </span>
                       )}
-                      <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${service.color}`}>
+                      <span
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                          service.color.startsWith('#') ? '' : service.color
+                        }`}
+                        style={
+                          service.color.startsWith('#')
+                            ? { backgroundColor: `${service.color}1A`, color: service.color }
+                            : undefined
+                        }
+                      >
                         {typeof service.icon === 'string' ? (
                           <span className="text-xl leading-none">{service.icon}</span>
                         ) : (
@@ -173,6 +199,11 @@ export default function Home() {
                         )}
                       </span>
                       <span className="text-[11px] text-gray-600">{service.label}</span>
+                      {service.desc && (
+                        <span className="line-clamp-2 px-1 text-center text-[9px] leading-3 text-gray-400">
+                          {service.desc}
+                        </span>
+                      )}
                     </Link>
                   );
                 })}
