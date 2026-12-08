@@ -485,6 +485,16 @@ const ROUTES: Array<[pattern: RegExp, to: string, label: string]> = [
   [/打印/, '/services/print', '打印复印'],
   [/搭子/, '/services/buddy', '搭子组队'],
   [/求助|问答/, '/services/qa', '求助问答'],
+  // V3 新功能页导航
+  [/课堂笔记|记笔记|笔记/, '/notes', '课堂笔记'],
+  [/单词本|背单词|四六级/, '/words', '单词本'],
+  [/文献存档|参考文献|文献/, '/refs', '文献存档'],
+  [/学长经验|就业指导|经验/, '/mentor', '学长经验'],
+  [/食堂推荐|吃什么|食堂/, '/canteen', '食堂推荐'],
+  [/饮食健身|减肥|健身计划|健身/, '/diet', '饮食健身'],
+  [/自律打卡|打卡|签到/, '/checkin', '自律打卡'],
+  [/值日提醒|值日|通知/, '/duty', '值日提醒'],
+  [/小游戏|贪吃蛇|敲木鱼|功德/, '/games', '小游戏区'],
 ];
 
 function resolveRoute(key: string): AgentAction {

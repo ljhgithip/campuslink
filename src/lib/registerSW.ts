@@ -2,7 +2,7 @@
  * Service Worker 注册与缓存预热（仅生产环境）。
  * 不请求任何第三方资源，只缓存当前页面已加载的同源 JS/CSS/静态资源。
  */
-export const SW_CACHE_NAME = 'campuslink-v2';
+export const SW_CACHE_NAME = 'campuslink-v3';
 export const SW_READY_EVENT = 'campuslink:sw-ready';
 
 export interface SwCacheStatus {
