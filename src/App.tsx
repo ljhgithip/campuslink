@@ -17,6 +17,10 @@ import MoodSquare from './pages/MoodSquare';
 import ScenerySquare from './pages/ScenerySquare';
 import SeatFinder from './pages/SeatFinder';
 import ComingSoon from './pages/ComingSoon';
+import Notes from './pages/Notes';
+import Words from './pages/Words';
+import Refs from './pages/Refs';
+import Mentor from './pages/Mentor';
 import AgentChat from './components/AgentChat';
 import { runSelfCheck } from './lib/selfCheck';
 
@@ -76,10 +80,10 @@ export default function App() {
         <Route path="mood" element={<MoodSquare />} />
         <Route path="scenery" element={<ScenerySquare />} />
         <Route path="seats" element={<SeatFinder />} />
-        <Route path="notes" element={<ComingSoon />} />
-        <Route path="words" element={<ComingSoon />} />
-        <Route path="refs" element={<ComingSoon />} />
-        <Route path="mentor" element={<ComingSoon />} />
+        <Route path="notes" element={<Notes />} />
+        <Route path="words" element={<Words />} />
+        <Route path="refs" element={<Refs />} />
+        <Route path="mentor" element={<Mentor />} />
         <Route path="canteen" element={<ComingSoon />} />
         <Route path="diet" element={<ComingSoon />} />
         <Route path="checkin" element={<ComingSoon />} />

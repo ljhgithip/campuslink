@@ -103,7 +103,7 @@ export interface WordProgress {
 export interface ReferenceItem {
   id: string; userId: string; title: string; authors: string; source?: string;
   year?: number; doi?: string; link?: string; tags: string[]; note: string;
-  fileHint?: string; createdAt: number;
+  fileHint?: string; read?: boolean; createdAt: number;
 }
 export interface Experience {
   id: string; userId: string; category: '学习' | '就业' | '考研' | '竞赛' | '生活';
