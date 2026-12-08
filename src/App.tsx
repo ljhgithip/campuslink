@@ -21,6 +21,10 @@ import Notes from './pages/Notes';
 import Words from './pages/Words';
 import Refs from './pages/Refs';
 import Mentor from './pages/Mentor';
+import Canteen from './pages/Canteen';
+import Diet from './pages/Diet';
+import Checkin from './pages/Checkin';
+import Duty from './pages/Duty';
 import AgentChat from './components/AgentChat';
 import { runSelfCheck } from './lib/selfCheck';
 
@@ -84,10 +88,10 @@ export default function App() {
         <Route path="words" element={<Words />} />
         <Route path="refs" element={<Refs />} />
         <Route path="mentor" element={<Mentor />} />
-        <Route path="canteen" element={<ComingSoon />} />
-        <Route path="diet" element={<ComingSoon />} />
-        <Route path="checkin" element={<ComingSoon />} />
-        <Route path="duty" element={<ComingSoon />} />
+        <Route path="canteen" element={<Canteen />} />
+        <Route path="diet" element={<Diet />} />
+        <Route path="checkin" element={<Checkin />} />
+        <Route path="duty" element={<Duty />} />
         <Route path="games" element={<ComingSoon />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
