@@ -16,7 +16,6 @@ import TextbookHelper from './pages/TextbookHelper';
 import MoodSquare from './pages/MoodSquare';
 import ScenerySquare from './pages/ScenerySquare';
 import SeatFinder from './pages/SeatFinder';
-import ComingSoon from './pages/ComingSoon';
 import Notes from './pages/Notes';
 import Words from './pages/Words';
 import Refs from './pages/Refs';
@@ -25,6 +24,7 @@ import Canteen from './pages/Canteen';
 import Diet from './pages/Diet';
 import Checkin from './pages/Checkin';
 import Duty from './pages/Duty';
+import Games from './pages/Games';
 import AgentChat from './components/AgentChat';
 import { runSelfCheck } from './lib/selfCheck';
 
@@ -92,7 +92,7 @@ export default function App() {
         <Route path="diet" element={<Diet />} />
         <Route path="checkin" element={<Checkin />} />
         <Route path="duty" element={<Duty />} />
-        <Route path="games" element={<ComingSoon />} />
+        <Route path="games" element={<Games />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
