@@ -15,14 +15,18 @@
   var SALT = 'sakura-letter-tree::';
   var BASE_COUNT = 6000;
 
-  /* 云端配置（腾讯云开发 CloudBase）—— 默认关闭，数据保存在本机 localStorage。
-     开启步骤：把 enable 置 true 并填入 envId；同时需在抖音开放平台后台把
-     `*.tcloudbasegateway.com` 加入网络白名单，在 CloudBase 控制台开启「匿名登录」，
-     并为 letters / notify_requests 集合配置允许匿名读写的安全规则。
+  /* 云端配置（腾讯云开发 CloudBase · PostgreSQL 模式）。
+     已开启跨设备同步：数据写入 CloudBase，同时保留本机 localStorage 作为缓存与回退。
+     前置条件（需在控制台完成）：
+     1) 抖音开放平台后台 → 互动空间 → 网络白名单加入 `*.tcloudbasegateway.com`；
+     2) CloudBase 控制台开启「匿名登录」；
+     3) 建好 letters / notify_requests 两张表并配置允许匿名读写的安全规则（RLS）。
+     若匿名登录返回 401/缺少凭证，在控制台生成 Publishable Key 填入下方 publishableKey。
      任意环节失败都会自动回退 localStorage，不影响使用。 */
   var CLOUD = {
-    enable: false,
-    envId: '',
+    enable: true,
+    envId: 'sakura-letter-d1g34vc2wec811acb',
+    publishableKey: '',
     gateway: 'https://{envId}.api.tcloudbasegateway.com'
   };
 
@@ -391,6 +395,9 @@
     });
   }
   function cloudAuth() {
+    /* 若配置了 Publishable Key（anon 角色），直接作为 Bearer token 使用，
+       与匿名登录后的角色一致；未配置则走匿名登录获取 access_token。 */
+    if (CLOUD.publishableKey) return Promise.resolve(CLOUD.publishableKey);
     var tokenKey = STORE_PREFIX + 'cloud_token';
     var cached = readJSON(tokenKey, null);
     if (cached && cached.accessToken && cached.expireAt && cached.expireAt > Date.now()) {
