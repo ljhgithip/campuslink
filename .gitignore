@@ -1,0 +1,28 @@
+# 依赖
+node_modules/
+
+# 日志与系统
+*.log
+.DS_Store
+Thumbs.db
+
+# 交付产物（按需重新生成，不入库）
+sakura_letter_tree.zip
+experience-qr.gif
+experience-qr.png
+
+# 工具生成的分享包
+.trae-html-share-packages/
+
+# 本地云端配置与密钥（绝不提交）
+*.local.*
+cloud.config.*
+.env
+.env.*
+
+# 参考与临时素材（不参与运行与打包）
+reference/
+
+# Trae 本地数据
+.trae-*
+.trae/

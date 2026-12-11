@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2B1B3D">
+<title>樱花信树</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div class="bg-media" aria-hidden="true">
+    <img class="bg-blur" src="assets/sakura_ref.jpg" alt="">
+    <div class="bg-stage">
+      <img class="bg-still" src="assets/sakura_ref.jpg" alt="">
+      <video id="bgVideo" class="bg-video" autoplay muted loop playsinline preload="auto">
+        <source src="assets/sakura_bg.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div id="home" class="home">
+    <header class="home-top">
+      <p class="home-eyebrow">暮色落樱 · 一树相思</p>
+      <h1 class="home-title">樱花信树</h1>
+      <div class="title-rule" aria-hidden="true"></div>
+      <p class="home-sub">把说不出口的话，挂上樱枝</p>
+      <div class="letter-count" id="letterCount" aria-live="polite">已封存 <b id="letterCountNum">6000</b> 封信</div>
+      <button type="button" id="adminEntry" class="admin-entry" aria-label="管理入口">❀</button>
+    </header>
+
+    <section class="home-couples" aria-label="模范情侣">
+      <div class="couples-head">
+        <h2>模范情侣</h2>
+        <span>他们的信，挂在树上</span>
+      </div>
+      <div class="couples-track" id="couplesTrack"></div>
+    </section>
+
+    <div class="home-actions">
+      <button type="button" id="btnWrite" class="main-btn main-btn-primary">
+        <span class="main-btn-text">写 信</span>
+        <span class="main-btn-note">设一道只有你们知道的密题</span>
+      </button>
+      <button type="button" id="btnReceive" class="main-btn main-btn-ghost">
+        <span class="main-btn-text">收 信</span>
+        <span class="main-btn-note">凭姓名寻信，答对密题才能打开</span>
+      </button>
+      <button type="button" id="btnNotifyRequest" class="main-btn main-btn-accent">
+        <span class="main-btn-text">帮我告知 TA</span>
+        <span class="main-btn-note">作者代你联系对方，0.5 元 / 次</span>
+      </button>
+    </div>
+  </div>
+
+  <section id="screen-write" class="screen" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-head">
+        <button type="button" class="icon-btn" data-close="write">返回</button>
+        <h2 class="panel-title">写一封信</h2>
+        <span id="writeStepLabel" class="panel-step">第 1 / 5 步</span>
+      </div>
+      <div class="progress" id="writeProgress" aria-hidden="true"></div>
+      <div class="panel-body">
+        <div class="step active" id="writeStep1">
+          <p class="step-hint">先设一道密题，答案只有你们两个人知道。</p>
+          <label class="field">
+            <span class="field-label">密题<em>*</em></span>
+            <input id="inputQuestion" type="text" maxlength="50" placeholder="例：我们第一次一起看星星的地方是哪里？" autocomplete="off">
+            <small class="counter"><b id="countQuestion">0</b> / 50</small>
+          </label>
+          <label class="field">
+            <span class="field-label">答案<em>*</em></span>
+            <input id="inputAnswer" type="text" maxlength="30" placeholder="对方必须答对这个答案才能打开信" autocomplete="off">
+            <small class="counter"><b id="countAnswer">0</b> / 30</small>
+          </label>
+          <p class="field-note">答案会以不可逆加密形式保存，不会出现在信件里。</p>
+        </div>
+
+        <div class="step" id="writeStep2">
+          <p class="step-hint">写下这封信的正文，最多 3000 字，可以换行。</p>
+          <label class="field field-area">
+            <span class="field-label">正文<em>*</em></span>
+            <textarea id="inputContent" maxlength="3000" rows="10" placeholder="写下想说的话……"></textarea>
+            <small class="counter"><b id="countContent">0</b> / 3000</small>
+          </label>
+        </div>
+
+        <div class="step" id="writeStep3">
+          <p class="step-hint">留下你们的名字，让对方能找到这封信。</p>
+          <label class="field">
+            <span class="field-label">写信人姓名<em>*</em></span>
+            <input id="inputSender" type="text" maxlength="20" placeholder="你的名字" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field-label">收信人姓名<em>*</em></span>
+            <input id="inputRecipient" type="text" maxlength="20" placeholder="对方的名字，凭这个名字收信" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field-label">寄语<em>*</em></span>
+            <input id="inputBlessing" type="text" maxlength="100" placeholder="写在信封上的一句话" autocomplete="off">
+            <small class="counter"><b id="countBlessing">0</b> / 100</small>
+          </label>
+        </div>
+
+        <div class="step" id="writeStep4">
+          <div class="group">
+            <h3 class="group-title">实时预览</h3>
+            <div class="live-preview" id="livePreview">
+              <div class="paper-writing" id="liveWriting">
+                <div class="writing-scroll">
+                  <div class="writing-rows" id="liveRows"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="group">
+            <h3 class="group-title">信纸样式<em>*</em></h3>
+            <div class="paper-grid" id="paperGrid"></div>
+          </div>
+          <div class="group">
+            <h3 class="group-title">字体样式<em>*</em></h3>
+            <div class="font-grid" id="fontGrid"></div>
+          </div>
+          <div class="group">
+            <h3 class="group-title">信卡颜色<em>*</em></h3>
+            <div class="color-grid" id="colorGrid"></div>
+            <label class="hex-field">
+              <span>自定义颜色</span>
+              <input id="inputHex" type="text" maxlength="7" placeholder="#FFB7C5" autocomplete="off">
+            </label>
+            <p class="field-note" id="colorNote">答对密题后，树上出现的信卡就是这个颜色。</p>
+          </div>
+          <div class="group">
+            <h3 class="group-title">信封样式<em>*</em></h3>
+            <div class="envelope-grid" id="envelopeGrid"></div>
+          </div>
+        </div>
+
+        <div class="step" id="writeStep5">
+          <h3 class="group-title">预览这封信</h3>
+          <div class="preview-card">
+            <img id="previewEnvelope" class="preview-envelope" alt="信封预览">
+            <div class="preview-meta">
+              <p id="previewTo" class="preview-to">致 ——</p>
+              <p id="previewBlessing" class="preview-blessing">——</p>
+              <p id="previewFrom" class="preview-from">—— 寄</p>
+            </div>
+            <div class="preview-paper" id="previewPaper">
+              <div class="paper-writing" id="previewWriting">
+                <div class="writing-scroll">
+                  <div class="writing-rows" id="previewRows"></div>
+                </div>
+              </div>
+            </div>
+            <div class="preview-tags">
+              <span id="previewPaperName">信纸</span>
+              <span id="previewFontName">字体</span>
+              <span id="previewColorName">颜色</span>
+            </div>
+          </div>
+          <p class="field-note">提交后信件会封存。请转告收信人，在首页按自己的姓名收信。</p>
+        </div>
+      </div>
+      <div class="panel-foot">
+        <button type="button" id="writePrev" class="btn btn-soft">上一步</button>
+        <button type="button" id="writeNext" class="btn btn-primary" disabled>下一步</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-receive" class="screen" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-head">
+        <button type="button" class="icon-btn" data-close="receive">返回</button>
+        <h2 class="panel-title">收信</h2>
+        <span class="panel-step" id="receiveStepLabel">寻找来信</span>
+      </div>
+      <div class="panel-body">
+        <div class="recv-step active" id="recvSearch">
+          <p class="step-hint">输入你的姓名，看看樱枝上有没有留给你的信。</p>
+          <label class="field">
+            <span class="field-label">收信人姓名</span>
+            <input id="inputSearchName" type="text" maxlength="20" placeholder="请输入你的姓名" autocomplete="off">
+          </label>
+          <button type="button" id="btnSearch" class="btn btn-primary btn-block">寻找来信</button>
+          <p class="empty-tip" id="searchEmptyTip">没有找到属于你的信，请确认姓名是否一致。</p>
+        </div>
+
+        <div class="recv-step" id="recvList">
+          <p class="list-title" id="listTitle">为你找到的信</p>
+          <div class="letter-list" id="letterList"></div>
+          <button type="button" id="btnBackSearch" class="btn btn-soft btn-block">重新输入姓名</button>
+        </div>
+
+        <div class="recv-step" id="recvQuestion">
+          <div class="question-bubble">
+            <span class="question-tag">密题</span>
+            <p id="questionText">——</p>
+          </div>
+          <label class="field">
+            <span class="field-label">你的答案</span>
+            <input id="inputReply" type="text" maxlength="30" placeholder="答对才能打开这封信" autocomplete="off">
+          </label>
+          <p class="wrong-tip" id="wrongTip">答案不对，再想想～</p>
+          <button type="button" id="btnVerify" class="btn btn-primary btn-block">确认答案</button>
+          <button type="button" id="btnBackList" class="btn btn-soft btn-block">换一封信</button>
+        </div>
+
+        <div class="recv-step" id="recvEnvelope">
+          <div class="envelope-stage">
+            <img id="bigEnvelope" class="big-envelope" alt="信封">
+          </div>
+          <div class="env-meta">
+            <p class="env-to" id="envTo">致 ——</p>
+            <p class="env-blessing" id="envBlessing">——</p>
+            <p class="env-from" id="envFrom">—— 寄</p>
+          </div>
+          <button type="button" id="btnOpenLetter" class="btn btn-primary btn-block">确定查看</button>
+          <button type="button" id="btnEnvelopeBack" class="btn btn-soft btn-block">稍后再看</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-letter" class="screen screen-letter" aria-hidden="true">
+    <div class="letter-stage">
+      <div class="letter-paper" id="letterPaper">
+        <div class="paper-writing" id="letterWriting">
+          <div class="writing-meta" id="letterMeta"></div>
+          <div class="writing-blessing" id="letterBlessing"></div>
+          <div class="writing-scroll">
+            <div class="writing-rows" id="letterRows"></div>
+          </div>
+          <div class="writing-sign" id="letterSign"></div>
+        </div>
+      </div>
+      <div class="letter-actions">
+        <button type="button" id="btnSaveImage" class="btn btn-primary">保存信件</button>
+        <button type="button" id="btnLetterClose" class="btn btn-soft">收好</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-couple" class="screen screen-letter" aria-hidden="true">
+    <div class="letter-stage">
+      <div class="letter-paper" id="couplePaper">
+        <div class="paper-writing" id="coupleWriting">
+          <div class="writing-meta" id="coupleMeta"></div>
+          <div class="writing-blessing" id="coupleBlessing"></div>
+          <div class="writing-scroll">
+            <div class="writing-rows" id="coupleRows"></div>
+          </div>
+          <div class="writing-sign" id="coupleSign"></div>
+        </div>
+      </div>
+      <div class="letter-actions">
+        <button type="button" id="btnCoupleClose" class="btn btn-soft">收起</button>
+        <button type="button" id="btnCoupleUse" class="btn btn-primary">去写一封</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-success" class="screen" aria-hidden="true">
+    <div class="panel success-panel">
+      <div class="panel-body">
+        <p class="success-badge">信已封存</p>
+        <h2 class="success-title">已挂上樱枝</h2>
+        <p class="success-text" id="successText">等 ta 来收信吧。</p>
+        <div class="notify-group">
+          <button type="button" id="btnNotifyCard" class="btn btn-primary btn-block">生成通知卡片</button>
+          <button type="button" id="btnNotifyCopy" class="btn btn-soft btn-block">复制通知文案</button>
+          <button type="button" id="btnNotifyShare" class="btn btn-soft btn-block">分享给 TA</button>
+          <p class="field-note">通知里只会出现密题提示，不会泄露答案、寄语和正文。</p>
+        </div>
+      </div>
+      <div class="panel-foot">
+        <button type="button" id="btnSuccessHome" class="btn btn-soft btn-block">先不通知，回到首页</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-copy" class="screen" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-head">
+        <button type="button" class="icon-btn" id="btnCopyClose">关闭</button>
+        <h2 class="panel-title">通知文案</h2>
+        <span class="panel-step">长按文字复制</span>
+      </div>
+      <div class="panel-body">
+        <textarea id="copyText" class="copy-textarea" readonly rows="7"></textarea>
+        <p class="field-note">长按上方文字选择「全选」再「复制」，粘贴到微信或抖音私信发给 ta。</p>
+      </div>
+      <div class="panel-foot">
+        <button type="button" id="btnCopySelect" class="btn btn-primary btn-block">全选文字</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-notify" class="screen" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-head">
+        <button type="button" class="icon-btn" data-close="notify">返回</button>
+        <h2 class="panel-title">帮我告知 TA</h2>
+        <span class="panel-step">作者代联系</span>
+      </div>
+      <div class="panel-body">
+        <p class="step-hint">有些话你不方便说，把对方联系方式留给我，作者确认收到服务费后，会帮你联系 TA。</p>
+        <label class="field">
+          <span class="field-label">收件人姓名<em>*</em></span>
+          <input id="inputNotifyRecipient" type="text" maxlength="20" placeholder="要告知的对方姓名" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field-label">对方联系方式<em>*</em></span>
+          <input id="inputNotifyContact" type="text" maxlength="40" placeholder="微信号 / QQ / 手机号，作者用它联系对方" autocomplete="off">
+        </label>
+        <label class="field field-area">
+          <span class="field-label">想让作者帮你说什么<em>*</em></span>
+          <textarea id="inputNotifyNeed" maxlength="300" rows="4" placeholder="例如：告诉 ta，我在樱花信树给 ta 挂了一封信，让 ta 搜自己的名字来收……"></textarea>
+          <small class="counter"><b id="countNotifyNeed">0</b> / 300</small>
+        </label>
+
+        <div class="pay-card">
+          <h3 class="pay-title">支付服务费</h3>
+          <div class="pay-qr-wrap">
+            <img class="pay-qr" src="assets/payment_qr.jpg" alt="收款二维码">
+          </div>
+          <p class="pay-amount">¥ 0.50</p>
+          <p class="pay-note">请使用微信扫码支付，收款人：易（**衡）。支付后填写下方凭证并提交，作者核对到账后才会联系 TA。</p>
+        </div>
+
+        <div class="proof-box">
+          <h3 class="proof-title">付款凭证（上传截图 或 填写文字，二选一）</h3>
+          <label class="upload-btn">
+            <input type="file" id="inputProofImage" accept="image/*" hidden>
+            <span>上传付款截图</span>
+          </label>
+          <div class="proof-preview" id="proofPreview" hidden><img id="proofPreviewImg" alt="付款截图预览"></div>
+          <button type="button" id="btnClearProof" class="btn btn-soft btn-block" hidden>清除截图</button>
+          <p class="proof-or">或填写：</p>
+          <div class="proof-row">
+            <label class="field"><span class="field-label">付款人昵称</span><input id="inputProofName" type="text" maxlength="30" placeholder="微信付款方昵称" autocomplete="off"></label>
+            <label class="field field-narrow"><span class="field-label">订单号后 4 位</span><input id="inputProofLast4" type="text" maxlength="4" placeholder="后4位数字" autocomplete="off"></label>
+          </div>
+          <p class="field-note">作者会人工核对凭证，不会自动检测到账；未确认收款前绝不会联系 TA。</p>
+        </div>
+
+        <button type="button" id="btnSubmitNotify" class="btn btn-primary btn-block">我已付款，提交告知请求</button>
+        <p class="field-note">提交后可在后台「告知请求」中查看处理进度。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-admin" class="screen" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-head">
+        <button type="button" class="icon-btn" data-close="admin">返回</button>
+        <h2 class="panel-title">后台管理</h2>
+        <span class="panel-step">审阅与守护</span>
+      </div>
+      <div class="panel-body">
+        <div id="adminGate" class="admin-gate">
+          <p class="gate-tip">请输入管理口令</p>
+          <input id="adminPass" type="password" maxlength="30" placeholder="管理口令" autocomplete="off">
+          <button type="button" id="adminLogin" class="btn btn-primary btn-block">进入后台</button>
+          <p class="gate-error" id="adminPassTip">口令不对，请再试一次。</p>
+        </div>
+
+        <div id="adminPanel" class="admin-panel" hidden>
+          <div class="admin-tabs">
+            <button type="button" class="admin-tab active" data-admintab="letters">信件管理</button>
+            <button type="button" class="admin-tab" data-admintab="notify">告知请求</button>
+          </div>
+          <div id="adminPaneLetters" class="admin-pane">
+            <div class="admin-toolbar">
+              <input id="adminSearch" type="text" maxlength="20" placeholder="按姓名或内容搜索" autocomplete="off">
+            </div>
+            <p class="admin-hint">抽查模式：新信提交后直接送达，可在此下架违规内容。</p>
+            <p class="admin-count" id="adminCount">共 0 封信</p>
+            <div class="admin-list" id="adminList"></div>
+            <div class="group">
+              <h3 class="group-title">敏感词库</h3>
+              <textarea id="sensitiveWords" rows="4" class="sensitive-input" placeholder="用逗号或换行分隔"></textarea>
+              <button type="button" id="btnSaveWords" class="btn btn-soft btn-block">保存词库</button>
+            </div>
+          </div>
+          <div id="adminPaneNotify" class="admin-pane" hidden>
+            <div class="admin-toolbar">
+              <select id="notifyFilter" class="admin-select">
+                <option value="all">全部状态</option>
+                <option value="pending_payment">待确认收款</option>
+                <option value="paid_pending">已收款·待通知</option>
+                <option value="notified">已通知/已处理</option>
+              </select>
+              <span class="admin-count" id="notifyCount">共 0 条</span>
+            </div>
+            <p class="admin-hint">未确认收款前不会联系 TA。核对凭证后点「确认已收款」，联系完成后点「标记已通知」。</p>
+            <div class="admin-list" id="adminNotifyList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-admin-detail" class="screen" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-head">
+        <button type="button" class="icon-btn" id="btnDetailBack">返回</button>
+        <h2 class="panel-title">信件详情</h2>
+        <span class="panel-step" id="detailStatus">——</span>
+      </div>
+      <div class="panel-body">
+        <div class="detail-meta" id="detailMeta"></div>
+        <div class="detail-question">
+          <span class="question-tag">密题</span>
+          <p id="detailQuestion">——</p>
+        </div>
+        <div class="detail-content" id="detailContent"></div>
+      </div>
+      <div class="panel-foot detail-foot">
+        <button type="button" id="btnApprove" class="btn btn-primary">审核通过</button>
+        <button type="button" id="btnReject" class="btn btn-soft">驳回</button>
+        <button type="button" id="btnDelete" class="btn btn-danger">删除</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-notify-detail" class="screen" aria-hidden="true">
+    <div class="panel">
+      <div class="panel-head">
+        <button type="button" class="icon-btn" id="btnNotifyDetailBack">返回</button>
+        <h2 class="panel-title">告知请求详情</h2>
+        <span class="panel-step" id="notifyDetailStatus">——</span>
+      </div>
+      <div class="panel-body">
+        <div class="detail-meta" id="notifyDetailMeta"></div>
+        <div class="detail-question">
+          <span class="question-tag">联系需求</span>
+          <p id="notifyDetailNeed">——</p>
+        </div>
+        <div class="proof-detail" id="proofDetailBox" hidden>
+          <p class="proof-detail-label">付款截图</p>
+          <img id="notifyDetailProofImg" class="proof-detail-img" alt="付款截图">
+        </div>
+        <div class="detail-meta" id="notifyDetailProofText"></div>
+      </div>
+      <div class="panel-foot detail-foot">
+        <button type="button" id="btnNotifyMarkPaid" class="btn btn-primary">确认已收款</button>
+        <button type="button" id="btnNotifyMarkNotified" class="btn btn-soft">标记已通知</button>
+        <button type="button" id="btnNotifyDelete" class="btn btn-danger">删除</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-image" class="screen screen-image" aria-hidden="true">
+    <div class="image-stage">
+      <p class="image-tip">长按图片可保存到相册</p>
+      <div class="image-wrap"><img id="letterImage" alt="信件图片"></div>
+      <button type="button" id="btnImageClose" class="btn btn-primary">收好</button>
+    </div>
+  </section>
+
+  <div id="revealFx" class="reveal-fx" aria-hidden="true">
+    <div class="reveal-card" id="revealCard"></div>
+    <p class="reveal-text">樱枝上的一封信为你亮了起来</p>
+  </div>
+
+  <div id="modal-confirm" class="screen modal-screen" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <h2 class="modal-title" id="confirmTitle">提示</h2>
+      <p class="modal-message" id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-soft" id="confirmCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="confirmOk">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <div id="rotateTip" class="rotate-tip">请竖屏体验</div>
+</div>
+<script src="js/scene.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
