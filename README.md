@@ -5,7 +5,7 @@
 - 作品名：樱花信树（与页面标题、后台提审名称保持一致）
 - 屏幕方向：竖屏（480 × 853 基准，移动端安全区与桌面端居中手机框均已适配）
 - 技术形态：纯静态 HTML + CSS + 原生 JavaScript，免构建、零外部依赖
-- 数据存储：浏览器本地存储 localStorage（仅存本机，详见「存储说明」）；可选接入腾讯云开发 CloudBase 做跨设备同步，默认关闭（详见第 11 节）
+- 数据存储：腾讯云开发 CloudBase（PostgreSQL 模式）跨设备同步 + 浏览器 localStorage 缓存回退（详见第 11 节）
 
 ---
 
@@ -225,15 +225,16 @@ node "<互动空间技能目录>/scripts/h5-validator" --required index.html --m
 - 状态流转：待确认收款 → 已收款·待通知 → 已通知/已处理；未确认收款前绝不联系 TA。
 - 后台新增「告知请求」标签页：按状态筛选、查看详情（凭证截图 + 文字）、确认已收款、标记已通知、删除（二次确认）。
 
-### 11.3 数据上云（腾讯云开发 CloudBase，默认关闭）
-- 自查结论：当前信件与告知请求均存于浏览器 localStorage，跨设备 / 换浏览器搜不到。
-- 已接好 CloudBase 适配层（`js/app.js` 顶部 `CLOUD` 配置），默认 `enable:false`，未配置或任意失败自动回退 localStorage，不影响本地使用。
-- 开启步骤：
-  1. 在 `CLOUD` 中把 `enable` 置 `true` 并填入 `envId`。
-  2. 抖音开放平台后台 → 互动空间 → 网络白名单，添加 `*.tcloudbasegateway.com`（适配层仅通过 `tt.request` 访问，不使用 fetch / XHR）。
-  3. CloudBase 控制台开启「匿名登录」，为 `letters` 与 `notify_requests` 集合配置允许匿名读写的安全规则。
-  4. 注意：适配层使用网关模式 REST 端点（`/v1/rdb/rest/<collection>`，PostgREST 风格）；若你的环境是经典文档库（非 PostgreSQL），端点需改为 `/database/queryDocuments` 等，可在 `cloudInsert` / `cloudQuery` 中调整。
+### 11.3 数据上云（腾讯云开发 CloudBase · PostgreSQL 模式，已开启）
+- 当前实现：信件与告知请求写入 CloudBase，本机 localStorage 作为缓存与回退；未配置或任意失败自动回退 localStorage，不影响使用。
+- 配置位置：`js/app.js` 顶部 `CLOUD`，`enable: true`，`envId: 'sakura-letter-d1g34vc2wec811acb'`。
+- 端点：`https://<envId>.api.tcloudbasegateway.com/v1/rdb/rest/<表名>`（PostgREST 协议），与官方 PG 文档一致；匿名登录走 `/auth/v1/signin/anonymously`，请求头 `x-device-id`，返回 `access_token`（有效期 7200 秒，本地缓存 50 分钟）。
+- 匿名登录后的角色为 `anon`，因此安全规则必须授权给 `anon` 角色。
+- `publishableKey` 为可选备用凭证，默认留空：填入后直接作为 Bearer token 使用（官方支持的另一种 anon 身份访问方式），无需改动其他代码。**API Key（service_role）严禁写入前端。**
+- 建表与授权：执行仓库根目录的 `cloudbase-setup.sql`（控制台 → 数据库 → SQL 编辑器整段执行）。包含建表、启用 RLS、GRANT、POLICY 四步，缺一会导致读写失败；列名含大写，必须保留双引号。
+- 网络：抖音开放平台后台 → 互动空间 → 网络白名单添加 `*.tcloudbasegateway.com`（适配层仅通过 `tt.request` 访问）。
 - 互动空间能否访问外部云 API：只能走 `tt.request` + 域名白名单；`fetch`、`XHR`、`axios`、`WebSocket`、`iframe`、`window.open`、`location.href` 均被平台校验器拦截。静态校验已实测通过（含 `tt.request`、`https://` 字符串、`<input type="file">`、base64、付费文案）。
+- 验证方式：本地浏览器无 `tt` 对象，云端链路只能在真机验证。扫码写一封信后，在 SQL 编辑器执行 `SELECT count(*) FROM public.letters;` 能查到记录即为同步成功。
 
 ### 11.4 发布流程
 1. 打包：`Compress-Archive -Path index.html,css,js,assets -DestinationPath sakura_letter_tree.zip -Force`。
@@ -243,5 +244,8 @@ node "<互动空间技能目录>/scripts/h5-validator" --required index.html --m
 5. 确认扫码体验无误后，再 `submit_audit_game_app` 提审；本版仅更新体验版，未提审。
 
 ### 11.5 GitHub 托管
-- 本地已 `git init` 并配置 `.gitignore`（排除交付 zip、二维码、参考图、node_modules、本地云端密钥配置等）。
-- 推送需要：一个 GitHub 仓库地址。拿到后执行 `git remote add origin <仓库地址>` 再 `git push -u origin main` 即可；前端不包含任何密钥。
+- 仓库：`https://github.com/ljhgithip/campuslink`，推送在独立分支 **`sakura-letter-tree`**（该仓库 `main` 是另一个校园项目，未做任何改动）。
+- 查看地址：`https://github.com/ljhgithip/campuslink/tree/sakura-letter-tree`
+- 本地分支为 `main`，已跟踪 `origin/sakura-letter-tree`，后续推送直接 `git push` 即可。
+- 若需并入该仓库 main，可在 GitHub 上发起 Pull Request，但会与校园项目的 `index.html` / `README.md` 冲突，需人工取舍。
+- `.gitignore` 已排除交付 zip、体验二维码、`reference/` 参考图、node_modules 与本地密钥配置；前端不包含任何密钥（`publishableKey` 默认为空，service_role 类密钥绝不入库）。
